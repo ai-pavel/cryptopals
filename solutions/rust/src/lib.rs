@@ -1,5 +1,9 @@
 //! Shared primitives for the cryptopals solutions (Rust).
+use std::collections::HashSet;
 use std::fs;
+
+use aes::cipher::{generic_array::GenericArray, BlockDecrypt, BlockEncrypt, KeyInit};
+use aes::Aes128;
 
 /// Non-printable byte.
 const PENALTY: i64 = -200;
@@ -84,4 +88,127 @@ pub fn base64_decode(text: &str) -> Vec<u8> {
 pub fn read_lines(path: &str) -> Vec<String> {
     let text = fs::read_to_string(path).unwrap_or_else(|e| panic!("{path}: {e}"));
     text.lines().map(str::trim).filter(|line| !line.is_empty()).map(String::from).collect()
+}
+
+pub fn xor(a: &[u8], b: &[u8]) -> Vec<u8> {
+    a.iter().zip(b).map(|(x, y)| x ^ y).collect()
+}
+
+/// Appends N bytes of value N so the length becomes a multiple of size (a full block if already aligned).
+pub fn pkcs7_pad(data: &[u8], size: usize) -> Vec<u8> {
+    let n = size - data.len() % size;
+    [data, &vec![n as u8; n]].concat()
+}
+
+/// Strips PKCS#7 padding of 16-byte blocks; the error says why the padding is malformed.
+pub fn pkcs7_unpad(data: &[u8]) -> Result<&[u8], &'static str> {
+    if data.is_empty() || data.len() % 16 != 0 {
+        return Err("bad_length");
+    }
+    let n = data[data.len() - 1] as usize;
+    if n == 0 || n > 16 {
+        return Err("bad_value");
+    }
+    let (rest, padding) = data.split_at(data.len() - n);
+    if padding.iter().any(|&b| b as usize != n) {
+        return Err("mismatch");
+    }
+    Ok(rest)
+}
+
+/// 16-byte blocks; the last one may be shorter.
+pub fn blocks(data: &[u8]) -> Vec<&[u8]> {
+    data.chunks(16).collect()
+}
+
+/// The blocks as hex strings, the way the traces show them.
+pub fn hex_blocks(data: &[u8]) -> Vec<String> {
+    data.chunks(16).map(hex_encode).collect()
+}
+
+/// Number of 16-byte blocks that duplicate an earlier block.
+pub fn count_repeats(data: &[u8]) -> usize {
+    let blocks = blocks(data);
+    blocks.len() - blocks.iter().collect::<HashSet<_>>().len()
+}
+
+// AES-128: the `aes` crate only provides the single-block transform, the modes are ours.
+
+pub fn aes_key(key: &[u8]) -> Aes128 {
+    Aes128::new(GenericArray::from_slice(key))
+}
+
+pub fn encrypt_block(cipher: &Aes128, block: &[u8]) -> Vec<u8> {
+    let mut out = block.to_vec();
+    cipher.encrypt_block(GenericArray::from_mut_slice(&mut out));
+    out
+}
+
+pub fn decrypt_block(cipher: &Aes128, block: &[u8]) -> Vec<u8> {
+    let mut out = block.to_vec();
+    cipher.decrypt_block(GenericArray::from_mut_slice(&mut out));
+    out
+}
+
+pub fn ecb_encrypt(key: &[u8], data: &[u8]) -> Vec<u8> {
+    let cipher = aes_key(key);
+    data.chunks(16).flat_map(|block| encrypt_block(&cipher, block)).collect()
+}
+
+pub fn ecb_decrypt(key: &[u8], data: &[u8]) -> Vec<u8> {
+    let cipher = aes_key(key);
+    data.chunks(16).flat_map(|block| decrypt_block(&cipher, block)).collect()
+}
+
+/// CBC: each plaintext block is XORed with the previous ciphertext block before encryption.
+pub fn cbc_encrypt(key: &[u8], iv: &[u8], data: &[u8]) -> Vec<u8> {
+    let cipher = aes_key(key);
+    let mut out = Vec::with_capacity(data.len());
+    let mut prev = iv.to_vec();
+    for block in data.chunks(16) {
+        prev = encrypt_block(&cipher, &xor(block, &prev));
+        out.extend_from_slice(&prev);
+    }
+    out
+}
+
+pub fn cbc_decrypt(key: &[u8], iv: &[u8], data: &[u8]) -> Vec<u8> {
+    let cipher = aes_key(key);
+    let mut out = Vec::with_capacity(data.len());
+    let mut prev = iv;
+    for block in data.chunks(16) {
+        out.extend(xor(&decrypt_block(&cipher, block), prev));
+        prev = block;
+    }
+    out
+}
+
+/// xorshift32: deterministic "randomness", so every language produces the same trace.
+///
+/// The attacks never look at this state: keys and prefixes stay unknown to the attacking code.
+pub struct Rng(u32);
+
+impl Rng {
+    pub fn new(seed: u32) -> Self {
+        Rng(match seed ^ 0x9E37_79B9 {
+            0 => 1,
+            x => x,
+        })
+    }
+
+    pub fn u32(&mut self) -> u32 {
+        self.0 ^= self.0 << 13;
+        self.0 ^= self.0 >> 17;
+        self.0 ^= self.0 << 5;
+        self.0
+    }
+
+    /// Uniform-ish integer in [lo, hi].
+    pub fn randint(&mut self, lo: u32, hi: u32) -> u32 {
+        lo + self.u32() % (hi - lo + 1)
+    }
+
+    pub fn bytes(&mut self, n: usize) -> Vec<u8> {
+        (0..n).map(|_| (self.u32() >> 16) as u8).collect()
+    }
 }

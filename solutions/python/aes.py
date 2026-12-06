@@ -95,3 +95,23 @@ def ecb_decrypt(key: bytes, data: bytes) -> bytes:
 def ecb_encrypt(key: bytes, data: bytes) -> bytes:
     rk = expand_key(key)
     return b"".join(encrypt_block(rk, data[i:i + 16]) for i in range(0, len(data), 16))
+
+
+def cbc_encrypt(key: bytes, iv: bytes, data: bytes) -> bytes:
+    """CBC: each plaintext block is XORed with the previous ciphertext block before encryption."""
+    rk = expand_key(key)
+    out, prev = [], iv
+    for i in range(0, len(data), 16):
+        prev = encrypt_block(rk, bytes(a ^ b for a, b in zip(data[i:i + 16], prev)))
+        out.append(prev)
+    return b"".join(out)
+
+
+def cbc_decrypt(key: bytes, iv: bytes, data: bytes) -> bytes:
+    rk = expand_key(key)
+    out, prev = [], iv
+    for i in range(0, len(data), 16):
+        block = data[i:i + 16]
+        out.append(bytes(a ^ b for a, b in zip(decrypt_block(rk, block), prev)))
+        prev = block
+    return b"".join(out)

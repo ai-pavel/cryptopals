@@ -1,0 +1,9 @@
+<h4>Approach</h4>
+<p>Compute how many bytes are missing to the next multiple of the block size and append that many bytes, each holding that number. If the message is already aligned, append a whole block.</p>
+<h4>Why this solution</h4>
+<ul>
+<li><b>A full block when the length already fits.</b> It looks wasteful, but without it the receiver could not tell “the message ends with byte 04” from “four bytes of padding”. Always padding makes removal unambiguous.</li>
+<li><b>The padding value is the padding length.</b> That is the whole point of PKCS#7: the last byte alone says how much to cut, and the other bytes let the receiver verify it (challenge 15).</li>
+<li><b>The block size is a parameter.</b> The example pads to 20 bytes, AES needs 16. One function covers both.</li>
+<li><b>The player shows 17 lengths</b> of the same message with a 16-byte block, so you can watch the padding shrink from 16 to 1 and jump back to a full block.</li>
+</ul>

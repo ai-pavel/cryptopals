@@ -19,6 +19,14 @@ public class Main {
             case 6 -> C06::solve;
             case 7 -> C07::solve;
             case 8 -> C08::solve;
+            case 9 -> C09::solve;
+            case 10 -> C10::solve;
+            case 11 -> C11::solve;
+            case 12 -> C12::solve;
+            case 13 -> C13::solve;
+            case 14 -> C14::solve;
+            case 15 -> C15::solve;
+            case 16 -> C16::solve;
             default -> throw new IllegalArgumentException("no such challenge " + n);
         };
 

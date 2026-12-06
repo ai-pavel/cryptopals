@@ -1,0 +1,11 @@
+<h4>Approach</h4>
+<p>Submit “:admin&lt;true:” as user data — characters that are one bit away from the forbidden “;” and “=” and are not quoted. The fixed prefix is exactly two blocks long, so our data starts block 2. Flip the lowest bit of three bytes in ciphertext block 1, at the offsets of the three placeholder characters. After decryption they become “;admin=true;”.</p>
+<h4>Why this solution</h4>
+<ul>
+<li><b>Why a ciphertext bit maps to a plaintext bit.</b> In CBC, plaintext block i is AES⁻¹(Cᵢ) XOR Cᵢ₋₁. The previous ciphertext block enters only through the XOR, so changing one of its bits changes the same bit of the plaintext — no key involved.</li>
+<li><b>One-bit neighbours as placeholders.</b> “:” (0x3A) and “;” (0x3B), “&lt;” (0x3C) and “=” (0x3D) differ only in the lowest bit, so each fix is a single XOR with 1. Any character would work with the right XOR mask; these keep the picture simple.</li>
+<li><b>The damaged block is harmless.</b> Editing ciphertext block 1 turns plaintext block 1 into garbage, but that block is part of a comment field, and the server only searches for the admin marker.</li>
+<li><b>Offsets come from the known layout.</b> The prefix length is fixed and public, so we know which block our input fills. With an unknown prefix we would first align as in challenge 14.</li>
+<li><b>The lesson.</b> Encryption alone gives confidentiality, not integrity. Quoting the input was correct and useless; a MAC over the ciphertext would have stopped the attack.</li>
+<li><b>The player applies the three edits one by one</b> and shows the bit that changes on both sides.</li>
+</ul>

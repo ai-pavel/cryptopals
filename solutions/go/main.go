@@ -11,7 +11,10 @@ import (
 	"time"
 )
 
-var solvers = []func() (string, M){solve01, solve02, solve03, solve04, solve05, solve06, solve07, solve08}
+var solvers = []func() (string, M){
+	solve01, solve02, solve03, solve04, solve05, solve06, solve07, solve08,
+	solve09, solve10, solve11, solve12, solve13, solve14, solve15, solve16,
+}
 
 func main() {
 	if len(os.Args) != 2 {

@@ -1,0 +1,10 @@
+<h4>Approach</h4>
+<p>First measure the oracle: grow the input until the ciphertext jumps to learn the block size and the secret's length, and confirm ECB with a repetitive input. Then recover the secret one byte at a time: send just enough “A” bytes for one unknown byte to land at the end of a block, and find which of the 256 possible blocks produces the same ciphertext.</p>
+<h4>Why this solution</h4>
+<ul>
+<li><b>Why it works.</b> ECB encrypts each block on its own and always the same way. If we know 15 bytes of a block, only 256 plaintexts are possible, and we can ask the oracle to encrypt all of them.</li>
+<li><b>The dictionary travels in the same query.</b> The textbook version makes 256 separate calls per byte. Here one call carries all 256 candidate blocks followed by the padding, and the answer contains both the dictionary and the target block: 138 calls instead of about 35,000, with the same logic.</li>
+<li><b>The secret length is measured, not guessed.</b> It tells the loop exactly when to stop. The usual alternative — stopping when no candidate matches because the padding changed — works, but relies on a side effect.</li>
+<li><b>Nothing depends on the key.</b> The attack only uses the oracle as a black box; the key is never recovered and never needed.</li>
+<li><b>One step per byte in the player:</b> the 15 known bytes, the single unknown one, and the ciphertext block that gave it away.</li>
+</ul>

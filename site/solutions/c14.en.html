@@ -1,0 +1,10 @@
+<h4>Approach</h4>
+<p>Find where our input lands. Send 32, 33, 34… identical bytes until two equal neighbouring blocks appear: the bytes beyond 32 are what it took to finish the prefix's last block, and the position of the pair tells which block our data starts in. From then on every query begins with those aligning bytes, and the challenge 12 attack runs unchanged with all block numbers shifted.</p>
+<h4>Why this solution</h4>
+<ul>
+<li><b>Reduce the new problem to the solved one.</b> The prefix only matters because it moves block boundaries. Once we pad it to a whole number of blocks, it is just some blocks we ignore.</li>
+<li><b>“Stimulus and response”, as the hint says.</b> We cannot see the prefix, but we can see when our own repeated bytes start filling whole blocks — the equal pair is the response.</li>
+<li><b>At most 16 probes.</b> The alignment is one of 16 possibilities, so the search costs a handful of queries before the main attack.</li>
+<li><b>One known weak spot.</b> If the prefix happened to end with the same byte we use as filler, the pair would appear one step early. The trace records whether the computed length equals the true one; a more defensive version would repeat the probe with a second filler byte.</li>
+<li><b>Same player as challenge 12,</b> so the two can be compared step by step.</li>
+</ul>

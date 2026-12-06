@@ -49,3 +49,56 @@ def hamming(a: bytes, b: bytes) -> int:
 def read_lines(path: str) -> list[str]:
     with open(path) as f:
         return [line.strip() for line in f if line.strip()]
+
+
+def pkcs7_pad(data: bytes, size: int = 16) -> bytes:
+    """Appends N bytes of value N so the length becomes a multiple of size (a full block if already aligned)."""
+    n = size - len(data) % size
+    return data + bytes([n]) * n
+
+
+def pkcs7_unpad(data: bytes, size: int = 16) -> bytes:
+    """Strips PKCS#7 padding; raises ValueError if the padding is malformed."""
+    if not data or len(data) % size:
+        raise ValueError("bad_length")
+    n = data[-1]
+    if n == 0 or n > size:
+        raise ValueError("bad_value")
+    if data[-n:] != bytes([n]) * n:
+        raise ValueError("mismatch")
+    return data[:-n]
+
+
+def blocks(data: bytes, size: int = 16) -> list[bytes]:
+    return [data[i:i + size] for i in range(0, len(data), size)]
+
+
+def count_repeats(data: bytes) -> int:
+    """Number of 16-byte blocks that duplicate an earlier block."""
+    bs = blocks(data)
+    return len(bs) - len(set(bs))
+
+
+class Rng:
+    """xorshift32: deterministic "randomness", so every language produces the same trace.
+
+    The attacks never look at this state: keys and prefixes stay unknown to the attacking code.
+    """
+
+    def __init__(self, seed: int):
+        self.x = (seed ^ 0x9E3779B9) & 0xFFFFFFFF or 1
+
+    def u32(self) -> int:
+        x = self.x
+        x ^= (x << 13) & 0xFFFFFFFF
+        x ^= x >> 17
+        x ^= (x << 5) & 0xFFFFFFFF
+        self.x = x
+        return x
+
+    def randint(self, lo: int, hi: int) -> int:
+        """Uniform-ish integer in [lo, hi]."""
+        return lo + self.u32() % (hi - lo + 1)
+
+    def bytes(self, n: int) -> bytes:
+        return bytes((self.u32() >> 16) & 0xFF for _ in range(n))

@@ -4,18 +4,51 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cryptopals — solutions and visualizations</title>
+<meta name="description" content="Cryptopals crypto challenges solved in Python, Go, Rust, TypeScript and Java, with interactive attack visualizations.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Cryptopals in five languages">
+<meta property="og:title" content="Cryptopals — solutions and visualizations">
+<meta property="og:description" content="Cryptopals crypto challenges solved in Python, Go, Rust, TypeScript and Java, with interactive attack visualizations.">
+<meta property="og:url" content="https://ai-pavel.github.io/cryptopals/">
+<meta property="og:image" content="https://ai-pavel.github.io/cryptopals/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://ai-pavel.github.io/cryptopals/og.png">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<!-- Apply the saved theme before first paint to avoid a flash. -->
+<script>try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<div class="topbar">
+  <button id="menu" class="icon" type="button" aria-label="Menu" aria-expanded="false" aria-controls="drawer">☰</button>
+  <strong>Cryptopals</strong>
+</div>
+<div class="backdrop" id="backdrop"></div>
 <div class="layout">
-  <nav aria-label="Cryptopals">
+  <nav id="drawer" aria-label="Cryptopals">
     <div class="brand">
       <strong>Cryptopals</strong>
-      <div class="uilang" id="uilang" role="group" aria-label="Interface language"></div>
+      <div class="tools">
+        <a id="repo" class="icon" href="https://github.com/ai-pavel/cryptopals" target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+        </a>
+        <button id="theme" class="icon" type="button"></button>
+        <div class="uilang" id="uilang" role="group" aria-label="Interface language"></div>
+      </div>
     </div>
     <div id="nav"></div>
+    <a id="nav-glossary" class="navlink" href="#/glossary"></a>
   </nav>
   <main>
+    <div id="page-glossary" hidden>
+      <div class="crumb" id="g-crumb"></div>
+      <h1 id="g-title"></h1>
+      <p class="lead" id="g-lead"></p>
+      <dl id="g-list" class="glossary full"></dl>
+    </div>
+    <div id="page-challenge">
     <header>
       <div class="crumb" id="crumb"></div>
       <h1 id="title"></h1>
@@ -43,8 +76,15 @@
       </div>
       <pre id="source" class="source"></pre>
     </details>
+    <details class="panel" id="sec-glo">
+      <summary><h2 id="h-glo"></h2></summary>
+      <dl id="glo" class="glossary"></dl>
+      <p class="origin"><a id="glo-all" href="#/glossary"></a></p>
+    </details>
+    </div>
   </main>
 </div>
+<div class="termpop" id="termpop" role="tooltip" hidden></div>
 <script type="module" src="app.js"></script>
 </body>
 </html>

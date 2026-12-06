@@ -1,0 +1,10 @@
+<h4>Approach</h4>
+<p>Read the last byte N. Reject the input if its length is not a multiple of 16, if N is 0 or greater than 16, or if the last N bytes are not all equal to N. Otherwise cut N bytes off. The function is run on the three cases from the statement and four edge cases.</p>
+<h4>Why this solution</h4>
+<ul>
+<li><b>Strict by design.</b> A lenient unpadder that “just trims what the last byte says” accepts malformed data. Here every deviation is a distinct error.</li>
+<li><b>An error, not a best-effort result.</b> In languages with exceptions the function throws; in Go and Rust it returns an error value. Either way the caller cannot ignore bad padding by accident.</li>
+<li><b>Edge cases are tested explicitly:</b> a full block of padding (valid), a zero byte (invalid), a length that is not a multiple of the block (invalid).</li>
+<li><b>Where this is going.</b> A server that reveals whether padding was valid leaks enough to decrypt messages — the padding oracle attack of challenge 17 is built on exactly this check.</li>
+<li><b>No player here:</b> seven independent cases read better side by side than one at a time.</li>
+</ul>

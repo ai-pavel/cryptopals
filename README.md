@@ -8,7 +8,7 @@ in the language you pick.
 Every solution prints a JSON trace when it runs. The site renders the visualization from that
 trace, so one visualization serves all five languages.
 
-**Progress:** set 1 (challenges 1–8) of 8 sets.
+**Progress:** sets 1–2 (challenges 1–16) of 8 sets. Set 2 visualizations include a step player.
 
 ## Run it
 
@@ -33,6 +33,7 @@ Requirements: Python 3.10+, Go, Rust (cargo), Node.js 24+ (runs `.ts` directly),
 | `site/` | The static site |
 | `site/challenges/` | Statements (`.en.html` fetched, `.ru.html` translated by hand) |
 | `site/solutions/` | "Why this solution" write-ups in English and Russian |
+| `site/glossary.json` | Plain-language glossary (EN/RU) and which terms each challenge uses |
 | `site/viz/cNN.js` | Visualization of challenge NN |
 
 ## Trace contract
@@ -54,8 +55,9 @@ Each language's program takes a challenge number, runs from the repository root 
 2. Port it to the other languages until `python3 build.py` prints `ok` for all of them.
 3. Write `site/viz/cNN.js` exporting `render(el, data)`; wrap every text in `tr(ru, en)`.
 4. Write the "why this solution" notes: `site/solutions/cNN.en.html` and `cNN.ru.html`.
-5. Fetch the statement (`fetch_challenges.py N`) and add `site/challenges/cNN.ru.html`.
-6. A new language is one entry in `LANGS` in `build.py` plus a program that honours the contract.
+5. Add the concepts it uses to `site/glossary.json`.
+6. Fetch the statement (`fetch_challenges.py N`) and add `site/challenges/cNN.ru.html`.
+7. A new language is one entry in `LANGS` in `build.py` plus a program that honours the contract.
 
 ## Deployment
 

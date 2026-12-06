@@ -1,0 +1,50 @@
+<p>
+  Write a k=v parsing routine, as if for a structured cookie. The
+  routine should take:
+</p>
+<pre>foo=bar&amp;baz=qux&amp;zap=zazzle</pre>
+<p>
+  ... and produce:
+</p>
+<pre>{
+  foo: 'bar',
+  baz: 'qux',
+  zap: 'zazzle'
+}</pre>
+<p>
+  (you know, the object; I don't care if you convert it to JSON).
+</p>
+<p>
+  Now write a function that encodes a user profile in that format, given
+  an email address. You should have something like:
+</p>
+<pre>profile_for("foo@bar.com")</pre>
+<p>
+  ... and it should produce:
+</p>
+<pre>{
+  email: 'foo@bar.com',
+  uid: 10,
+  role: 'user'
+}</pre>
+<p>
+  ... encoded as:
+</p>
+<pre>email=foo@bar.com&amp;uid=10&amp;role=user</pre>
+<p>
+  Your "profile_for" function should <i>not</i> allow encoding metacharacters
+  (&amp; and =). Eat them, quote them, whatever you want to do, but don't
+  let people set their email address to "foo@bar.com&amp;role=admin".
+</p>
+<p>
+  Now, two more easy functions. Generate a random AES key, then:
+</p>
+<ol>
+  <li>Encrypt the encoded user profile under the key; "provide" that to the "attacker".</li>
+  <li>Decrypt the encoded user profile and parse it.</li>
+</ol>
+<p>
+  Using only the user input to profile_for() (as an oracle to generate
+  "valid" ciphertexts) and the ciphertexts themselves, make a role=admin
+  profile.
+</p>

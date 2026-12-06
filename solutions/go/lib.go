@@ -2,8 +2,11 @@
 package main
 
 import (
+	"bytes"
+	"crypto/aes"
 	"encoding/base64"
 	"encoding/hex"
+	"errors"
 	"math/bits"
 	"os"
 	"strings"
@@ -117,4 +120,136 @@ func check(err error) {
 	if err != nil {
 		panic(err)
 	}
+}
+
+// pkcs7Pad appends N bytes of value N so the length becomes a multiple of size
+// (a full block if already aligned).
+func pkcs7Pad(data []byte, size int) []byte {
+	n := size - len(data)%size
+	return append(bytes.Clone(data), bytes.Repeat([]byte{byte(n)}, n)...)
+}
+
+// pkcs7Unpad strips PKCS#7 padding; the error names what is malformed.
+func pkcs7Unpad(data []byte, size int) ([]byte, error) {
+	if len(data) == 0 || len(data)%size != 0 {
+		return nil, errors.New("bad_length")
+	}
+	n := int(data[len(data)-1])
+	if n == 0 || n > size {
+		return nil, errors.New("bad_value")
+	}
+	body, pad := data[:len(data)-n], data[len(data)-n:]
+	if !bytes.Equal(pad, bytes.Repeat([]byte{byte(n)}, n)) {
+		return nil, errors.New("mismatch")
+	}
+	return body, nil
+}
+
+// mustUnpad is pkcs7Unpad for 16-byte blocks when the padding is known to be valid.
+func mustUnpad(data []byte) []byte {
+	out, err := pkcs7Unpad(data, aes.BlockSize)
+	check(err)
+	return out
+}
+
+// blocks splits data into 16-byte blocks (the last one may be shorter).
+func blocks(data []byte) [][]byte {
+	var out [][]byte
+	for ; len(data) > aes.BlockSize; data = data[aes.BlockSize:] {
+		out = append(out, data[:aes.BlockSize])
+	}
+	return append(out, data)
+}
+
+// hexBlocks is blocks with every block hex-encoded.
+func hexBlocks(data []byte) []string {
+	bs := blocks(data)
+	out := make([]string, len(bs))
+	for i, b := range bs {
+		out[i] = hex.EncodeToString(b)
+	}
+	return out
+}
+
+// countRepeats is the number of 16-byte blocks that duplicate an earlier block.
+func countRepeats(data []byte) int {
+	bs := blocks(data)
+	unique := map[string]bool{}
+	for _, b := range bs {
+		unique[string(b)] = true
+	}
+	return len(bs) - len(unique)
+}
+
+// The block transform comes from crypto/aes; the modes below are ours.
+// ecbDecrypt lives in c07.go.
+
+func ecbEncrypt(key, data []byte) []byte {
+	block, err := aes.NewCipher(key)
+	check(err)
+	out := make([]byte, len(data))
+	for i := 0; i < len(data); i += aes.BlockSize {
+		block.Encrypt(out[i:i+aes.BlockSize], data[i:i+aes.BlockSize])
+	}
+	return out
+}
+
+// cbcEncrypt XORs each plaintext block with the previous ciphertext block before encryption.
+func cbcEncrypt(key, iv, data []byte) []byte {
+	block, err := aes.NewCipher(key)
+	check(err)
+	out := make([]byte, len(data))
+	prev := iv
+	for i := 0; i < len(data); i += aes.BlockSize {
+		cur := out[i : i+aes.BlockSize]
+		block.Encrypt(cur, xorRepeat(data[i:i+aes.BlockSize], prev))
+		prev = cur
+	}
+	return out
+}
+
+func cbcDecrypt(key, iv, data []byte) []byte {
+	block, err := aes.NewCipher(key)
+	check(err)
+	out := make([]byte, len(data))
+	prev := iv
+	for i := 0; i < len(data); i += aes.BlockSize {
+		cur := data[i : i+aes.BlockSize]
+		block.Decrypt(out[i:i+aes.BlockSize], cur)
+		copy(out[i:], xorRepeat(out[i:i+aes.BlockSize], prev))
+		prev = cur
+	}
+	return out
+}
+
+// Rng is xorshift32: deterministic "randomness", so every language produces the same trace.
+//
+// The attacks never look at this state: keys and prefixes stay unknown to the attacking code.
+type Rng struct{ x uint32 }
+
+func newRng(seed uint32) *Rng {
+	if seed ^= 0x9E3779B9; seed == 0 {
+		seed = 1
+	}
+	return &Rng{seed}
+}
+
+func (r *Rng) u32() uint32 {
+	r.x ^= r.x << 13
+	r.x ^= r.x >> 17
+	r.x ^= r.x << 5
+	return r.x
+}
+
+// randint returns a uniform-ish integer in [lo, hi].
+func (r *Rng) randint(lo, hi int) int {
+	return lo + int(r.u32()%uint32(hi-lo+1))
+}
+
+func (r *Rng) bytes(n int) []byte {
+	out := make([]byte, n)
+	for i := range out {
+		out[i] = byte(r.u32() >> 16)
+	}
+	return out
 }

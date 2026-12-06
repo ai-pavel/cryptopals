@@ -1,0 +1,464 @@
+{
+ "terms": {
+  "bit-byte": {
+   "en": {
+    "term": "Bit and byte",
+    "text": "A bit is a single 0 or 1. A byte is 8 bits, so it can hold 256 different values (0–255). All data — text, images, keys — is ultimately a sequence of bytes, and cryptography works on those bytes rather than on letters.",
+    "match": "raw bytes|bytes?|bits?"
+   },
+   "ru": {
+    "term": "Бит и байт",
+    "text": "Бит — это один ноль или единица. Байт — 8 бит, то есть 256 возможных значений (0–255). Любые данные — текст, картинки, ключи — в итоге являются последовательностью байтов, и криптография работает именно с байтами, а не с буквами.",
+    "match": "сыр\\p{L}* байт\\p{L}*|байт\\p{L}*|бит(?:а|ов|ы|ах)?"
+   }
+  },
+  "hex": {
+   "en": {
+    "term": "Hex (hexadecimal)",
+    "text": "A way to write bytes as text using 16 symbols: 0–9 and a–f. Each byte becomes exactly two characters (for example, 255 is “ff”). It is only a notation that makes arbitrary bytes printable; it hides nothing.",
+    "match": "hex(?:adecimal)?"
+   },
+   "ru": {
+    "term": "Hex (шестнадцатеричная запись)",
+    "text": "Способ записать байты текстом с помощью 16 символов: 0–9 и a–f. Каждый байт превращается ровно в два символа (например, 255 — это «ff»). Это всего лишь запись, которая делает любые байты печатаемыми; она ничего не скрывает.",
+    "match": "hex"
+   }
+  },
+  "base64": {
+   "en": {
+    "term": "Base64",
+    "text": "Another way to write bytes as text, using 64 symbols (A–Z, a–z, 0–9, + and /). Every 3 bytes become 4 characters, so it is more compact than hex. The “=” at the end marks missing bytes in the last group. Used to pass binary data through channels that only accept text, such as e-mail.",
+    "match": "base64"
+   },
+   "ru": {
+    "term": "Base64",
+    "text": "Ещё один способ записать байты текстом — 64 символами (A–Z, a–z, 0–9, + и /). Каждые 3 байта превращаются в 4 символа, поэтому запись компактнее, чем hex. Знак «=» в конце помечает недостающие байты последней группы. Нужен, чтобы передавать двоичные данные там, где принимается только текст, например в почте.",
+    "match": "base64"
+   }
+  },
+  "encoding": {
+   "en": {
+    "term": "Encoding vs. encryption",
+    "text": "Encoding (hex, base64) changes how data looks, and anyone can reverse it without any secret. Encryption makes data unreadable without a key. Mixing the two up is a classic mistake: base64 protects nothing.",
+    "match": "encod(?:ed|ing)"
+   },
+   "ru": {
+    "term": "Кодирование и шифрование",
+    "text": "Кодирование (hex, base64) меняет внешний вид данных, и обратить его может кто угодно без всякого секрета. Шифрование делает данные нечитаемыми без ключа. Путать их — классическая ошибка: base64 ничего не защищает.",
+    "match": "закодирован\\p{L}*|кодиров\\p{L}*|декодиру\\p{L}*"
+   }
+  },
+  "xor": {
+   "en": {
+    "term": "XOR (exclusive or)",
+    "text": "An operation on two bits that gives 1 when the bits differ and 0 when they are the same. Applied to bytes, it works on each pair of bits. Its key property: XORing twice with the same value returns the original (a ⊕ k ⊕ k = a), so the same operation both encrypts and decrypts. That is why XOR is inside almost every cipher.",
+    "match": "XOR"
+   },
+   "ru": {
+    "term": "XOR (исключающее ИЛИ)",
+    "text": "Операция над двумя битами, которая даёт 1, если биты разные, и 0, если одинаковые. Для байтов она применяется к каждой паре битов. Главное свойство: повторный XOR с тем же значением возвращает исходное (a ⊕ k ⊕ k = a), поэтому одна и та же операция и шифрует, и расшифровывает. Поэтому XOR есть внутри почти любого шифра.",
+    "match": "XOR"
+   }
+  },
+  "cipher-terms": {
+   "en": {
+    "term": "Plaintext, ciphertext, key",
+    "text": "Plaintext is the original readable message. Ciphertext is what it turns into after encryption. The key is the secret value that controls the transformation: with it you can decrypt, and without it you are supposed to be unable to.",
+    "match": "plaintext|ciphertexts?"
+   },
+   "ru": {
+    "term": "Открытый текст, шифртекст, ключ",
+    "text": "Открытый текст — исходное читаемое сообщение. Шифртекст — то, во что оно превращается после шифрования. Ключ — секретное значение, управляющее преобразованием: с ним расшифровать можно, а без него не должно получаться.",
+    "match": "открыт\\p{L}* текст\\p{L}*|шифртекст\\p{L}*"
+   }
+  },
+  "single-byte-xor": {
+   "en": {
+    "term": "Single-byte XOR cipher",
+    "text": "A toy cipher where every byte of the message is XORed with the same one-byte key. Because the key has only 256 possible values, it offers no real protection — but breaking it is the building block for breaking stronger schemes.",
+    "match": "single-(?:byte|character) XOR(?: cipher)?"
+   },
+   "ru": {
+    "term": "Шифр с однобайтовым XOR",
+    "text": "Игрушечный шифр, в котором каждый байт сообщения складывается по XOR с одним и тем же однобайтовым ключом. У ключа всего 256 возможных значений, так что защиты никакой — но его взлом служит кирпичиком для взлома более сильных схем.",
+    "match": "XOR с одним символом|однобайтов\\p{L}* XOR"
+   }
+  },
+  "brute-force": {
+   "en": {
+    "term": "Brute force",
+    "text": "Trying every possible key until one works. It is practical only when the number of keys is small: 256 keys take microseconds, while the 2¹²⁸ keys of AES cannot be tried even with all the computers on Earth.",
+    "match": "brute force|exhaustive search"
+   },
+   "ru": {
+    "term": "Полный перебор (brute force)",
+    "text": "Проверка всех возможных ключей, пока один не подойдёт. Работает только при малом числе ключей: 256 ключей перебираются за микросекунды, а 2¹²⁸ ключей AES не перебрать даже всеми компьютерами Земли.",
+    "match": "полн\\p{L}* перебор\\p{L}*|перебор\\p{L}*"
+   }
+  },
+  "frequency-analysis": {
+   "en": {
+    "term": "Frequency analysis",
+    "text": "Letters in a natural language appear with very uneven frequency: in English, the space, e, t, a and o dominate. A weak cipher preserves these statistics, so by counting characters you can tell a correct decryption from garbage without reading it. “ETAOIN SHRDLU” is the English alphabet's most frequent letters in order.",
+    "match": "character frequency|letter frequenc(?:y|ies)|frequency analysis|histogram"
+   },
+   "ru": {
+    "term": "Частотный анализ",
+    "text": "Буквы естественного языка встречаются очень неравномерно: в английском лидируют пробел, e, t, a и o. Слабый шифр сохраняет эту статистику, поэтому, просто подсчитав символы, можно отличить верную расшифровку от мусора, не читая её. «ETAOIN SHRDLU» — самые частые буквы английского по убыванию.",
+    "match": "частот\\p{L}* символов|частот\\p{L}* (?:английских )?букв|частотн\\p{L}* (?:анализ\\p{L}*|оценк\\p{L}*)|гистограмм\\p{L}*"
+   }
+  },
+  "scoring": {
+   "en": {
+    "term": "Scoring function",
+    "text": "A rule that turns “does this look like English?” into a number, so a program can compare candidates. Here the score adds up how common each character is and subtracts a penalty for bytes that cannot appear in text. The candidate with the highest score is taken as the answer.",
+    "match": "scor(?:es?|ing)"
+   },
+   "ru": {
+    "term": "Функция оценки",
+    "text": "Правило, превращающее вопрос «похоже ли это на английский?» в число, чтобы программа могла сравнивать варианты. Здесь оценка складывает частоты символов и вычитает штраф за байты, которых в тексте быть не может. Вариант с наибольшей оценкой считается ответом.",
+    "match": "оценк\\p{L}*|оценивать"
+   }
+  },
+  "repeating-key-xor": {
+   "en": {
+    "term": "Repeating-key XOR (Vigenère)",
+    "text": "A cipher where the key is several bytes long and is repeated over the message: the first byte is XORed with the first key byte, the second with the second, and when the key ends it starts again. It hides letter frequencies better than a one-byte key, but only until the attacker learns the key length.",
+    "match": "repeating-key XOR"
+   },
+   "ru": {
+    "term": "XOR с повторяющимся ключом (Виженер)",
+    "text": "Шифр, в котором ключ состоит из нескольких байтов и повторяется вдоль сообщения: первый байт складывается с первым байтом ключа, второй — со вторым, а когда ключ кончается, он начинается заново. Частоты букв он прячет лучше однобайтового ключа, но только пока атакующий не узнал длину ключа.",
+    "match": "XOR с повторяющимся ключом"
+   }
+  },
+  "hamming": {
+   "en": {
+    "term": "Hamming distance",
+    "text": "The number of bit positions in which two equal-length pieces of data differ. Two unrelated random bytes differ in about 4 of 8 bits; two English letters differ in only 2–3. That difference lets you measure how “text-like” something is without decrypting it.",
+    "match": "Hamming distance|edit distance"
+   },
+   "ru": {
+    "term": "Расстояние Хэмминга",
+    "text": "Число битовых позиций, в которых различаются два фрагмента данных одинаковой длины. Два случайных байта различаются в среднем в 4 битах из 8, а две английские буквы — всего в 2–3. Эта разница позволяет измерить «похожесть на текст», ничего не расшифровывая.",
+    "match": "расстояни\\p{L}* Хэмминга"
+   }
+  },
+  "key-length": {
+   "en": {
+    "term": "Key length (KEYSIZE)",
+    "text": "How many bytes the key has. For a repeating-key cipher it is the crucial unknown: once you know it, you know which bytes of the message were encrypted with the same key byte.",
+    "match": "KEYSIZE|key length"
+   },
+   "ru": {
+    "term": "Длина ключа (KEYSIZE)",
+    "text": "Сколько байтов в ключе. Для шифра с повторяющимся ключом это главное неизвестное: зная длину, вы знаете, какие байты сообщения зашифрованы одним и тем же байтом ключа.",
+    "match": "KEYSIZE|длин\\p{L}* ключа"
+   }
+  },
+  "transposition": {
+   "en": {
+    "term": "Transposing into columns",
+    "text": "Writing the ciphertext in rows as wide as the key and then reading it column by column. Every column contains only bytes encrypted with one key byte, so a hard problem (a long key) becomes many easy ones (single-byte XOR).",
+    "match": "transpose|column by column"
+   },
+   "ru": {
+    "term": "Разбиение на столбцы",
+    "text": "Шифртекст записывается строками шириной в длину ключа и затем читается по столбцам. В каждом столбце оказываются только байты, зашифрованные одним байтом ключа, так что трудная задача (длинный ключ) распадается на много простых (однобайтовый XOR).",
+    "match": "транспонируйте|по столбцам"
+   }
+  },
+  "block-cipher": {
+   "en": {
+    "term": "Block cipher",
+    "text": "A cipher that takes a fixed-size chunk of data (a block) and a key, and scrambles the block into another block of the same size. With the same key the scrambling can be undone. On its own it can only encrypt exactly one block; anything longer needs a mode of operation.",
+    "match": "block cipher|single-block primitive|16-byte blocks?"
+   },
+   "ru": {
+    "term": "Блочный шифр",
+    "text": "Шифр, который берёт кусок данных фиксированного размера (блок) и ключ и перемешивает блок в другой блок того же размера. С тем же ключом перемешивание можно обратить. Сам по себе он шифрует ровно один блок; для всего, что длиннее, нужен режим работы.",
+    "match": "блочн\\p{L}* шифр\\p{L}*|блок\\p{L}* по 16 байт|16-байтов\\p{L}* блок\\p{L}*"
+   }
+  },
+  "aes": {
+   "en": {
+    "term": "AES",
+    "text": "The Advanced Encryption Standard — the block cipher used almost everywhere today (HTTPS, disk encryption, messengers). It works on 16-byte blocks; AES-128 means the key is 128 bits (16 bytes). No practical attack on AES itself is known: real-world breaks come from using it incorrectly, which is what these challenges are about.",
+    "match": "AES(?:-128)?"
+   },
+   "ru": {
+    "term": "AES",
+    "text": "Advanced Encryption Standard — блочный шифр, который сегодня используется почти везде (HTTPS, шифрование дисков, мессенджеры). Работает с блоками по 16 байт; AES-128 означает ключ длиной 128 бит (16 байт). Практических атак на сам AES не известно: реальные взломы происходят из-за неправильного применения — об этом и эти челленджи.",
+    "match": "AES(?:-128)?"
+   }
+  },
+  "mode": {
+   "en": {
+    "term": "Mode of operation",
+    "text": "The recipe for encrypting a message longer than one block with a block cipher: how to split the message and how to combine the blocks. The cipher can be perfect and the result still insecure if the mode is poor. ECB, CBC and CTR are modes.",
+    "match": "modes?"
+   },
+   "ru": {
+    "term": "Режим работы",
+    "text": "Рецепт, как блочным шифром зашифровать сообщение длиннее одного блока: как его резать и как связывать блоки между собой. Шифр может быть безупречным, а результат — небезопасным, если режим плохой. ECB, CBC и CTR — это режимы.",
+    "match": "режим\\p{L}*"
+   }
+  },
+  "ecb": {
+   "en": {
+    "term": "ECB (Electronic Codebook)",
+    "text": "The simplest mode: cut the message into blocks and encrypt each one separately with the same key. Its flaw is that equal plaintext blocks always produce equal ciphertext blocks, so patterns in the data stay visible — the famous example is an encrypted image in which the picture is still recognisable.",
+    "match": "ECB"
+   },
+   "ru": {
+    "term": "ECB (Electronic Codebook)",
+    "text": "Самый простой режим: сообщение режется на блоки, и каждый шифруется отдельно одним и тем же ключом. Его изъян в том, что одинаковые блоки открытого текста всегда дают одинаковые блоки шифртекста, и закономерности данных остаются видны — знаменитый пример: зашифрованная картинка, на которой всё ещё узнаётся изображение.",
+    "match": "ECB"
+   }
+  },
+  "padding": {
+   "en": {
+    "term": "Padding (PKCS#7)",
+    "text": "A block cipher needs the message length to be a multiple of the block size, so extra bytes are appended. In PKCS#7 each added byte holds the number of bytes added: if 4 are missing, the message gets 04 04 04 04. After decryption the last byte tells you how many to remove.",
+    "match": "PKCS#7 padding|padding|PKCS#7"
+   },
+   "ru": {
+    "term": "Дополнение (PKCS#7)",
+    "text": "Блочному шифру нужно, чтобы длина сообщения была кратна размеру блока, поэтому в конец дописываются лишние байты. В PKCS#7 каждый добавленный байт равен числу добавленных байтов: если не хватает 4, дописывается 04 04 04 04. После расшифровки последний байт говорит, сколько нужно убрать.",
+    "match": "дополнени\\p{L}* PKCS#7|дополнени\\p{L}*|PKCS#7"
+   }
+  },
+  "deterministic": {
+   "en": {
+    "term": "Deterministic encryption",
+    "text": "Encryption that always turns the same input into the same output. It sounds harmless, but it leaks information: an observer can see when two messages (or two blocks) are equal. Secure schemes add randomness so that the same message encrypts differently every time.",
+    "match": "deterministic"
+   },
+   "ru": {
+    "term": "Детерминированное шифрование",
+    "text": "Шифрование, которое один и тот же вход всегда превращает в один и тот же выход. Звучит безобидно, но это утечка: наблюдатель видит, когда два сообщения (или два блока) совпадают. Стойкие схемы добавляют случайность, чтобы одно и то же сообщение каждый раз шифровалось по-разному.",
+    "match": "детерминирован\\p{L}*"
+   }
+  },
+  "random-looking": {
+   "en": {
+    "term": "Random-looking data",
+    "text": "Good ciphertext is indistinguishable from random bytes: every value is equally likely and nothing repeats. Many attacks here are “distinguishers” — they find a statistical property (letter frequencies, repeated blocks) that random data would not have.",
+    "match": "random(?:-looking)? (?:data|bytes)"
+   },
+   "ru": {
+    "term": "Данные, похожие на случайные",
+    "text": "Хороший шифртекст неотличим от случайных байтов: все значения равновероятны и ничего не повторяется. Многие атаки здесь — «различители»: они находят статистическое свойство (частоты букв, повторы блоков), которого у случайных данных быть не должно.",
+    "match": "случайн\\p{L}* (?:данн\\p{L}*|байт\\p{L}*)|данн\\p{L}*, похож\\p{L}* на случайные"
+   }
+  },
+  "cbc": {
+   "en": {
+    "term": "CBC (Cipher Block Chaining)",
+    "text": "A mode in which every plaintext block is XORed with the previous ciphertext block before it is encrypted. Blocks become chained: equal plaintext blocks no longer give equal ciphertext, so the patterns that ECB leaks disappear. The first block has no predecessor and uses an IV instead.",
+    "match": "CBC(?: mode)?"
+   },
+   "ru": {
+    "term": "CBC (сцепление блоков шифртекста)",
+    "text": "Режим, в котором каждый блок открытого текста перед шифрованием складывается по XOR с предыдущим блоком шифртекста. Блоки сцепляются: одинаковые блоки текста больше не дают одинаковый шифртекст, и закономерности, которые выдаёт ECB, исчезают. У первого блока предшественника нет, вместо него берётся IV.",
+    "match": "CBC"
+   }
+  },
+  "iv": {
+   "en": {
+    "term": "IV (initialization vector)",
+    "text": "An extra block of data that starts the chain in modes like CBC — a “zeroth ciphertext block”. It does not have to be secret, but it must be different (and unpredictable) for every message; otherwise two messages with the same beginning encrypt to the same beginning.",
+    "match": "initialization vector|IVs?"
+   },
+   "ru": {
+    "term": "IV (вектор инициализации)",
+    "text": "Дополнительный блок данных, с которого начинается цепочка в режимах вроде CBC, — «нулевой блок шифртекста». Он не обязан быть секретным, но должен быть разным (и непредсказуемым) для каждого сообщения; иначе два сообщения с одинаковым началом зашифруются в одинаковое начало.",
+    "match": "вектор\\p{L}* инициализации|IV"
+   }
+  },
+  "oracle": {
+   "en": {
+    "term": "Oracle",
+    "text": "Any system that will run a secret operation for you and show the result — for example, a server that encrypts whatever you send under a key you do not know. The attacker cannot look inside, but can ask as many questions as they like and learn from the answers. Most practical attacks on cryptography are oracle attacks.",
+    "match": "oracles?(?: function)?|black box|block box"
+   },
+   "ru": {
+    "term": "Оракул",
+    "text": "Любая система, которая выполнит для вас секретную операцию и покажет результат, — например, сервер, шифрующий всё, что вы пришлёте, неизвестным вам ключом. Заглянуть внутрь атакующий не может, но может задавать сколько угодно вопросов и учиться на ответах. Большинство практических атак на криптографию — атаки с оракулом.",
+    "match": "функци\\p{L}*-оракул\\p{L}*|оракул\\p{L}*|чёрн\\p{L}* ящик\\p{L}*"
+   }
+  },
+  "chosen-plaintext": {
+   "en": {
+    "term": "Chosen-plaintext attack",
+    "text": "An attack in which the attacker gets to pick what is encrypted and then studies the ciphertext. It sounds like an unrealistic privilege, but it is common: any site that encrypts user-supplied data (a cookie with your email, a file you upload) gives exactly this ability.",
+    "match": "chosen[- ]plaintext|attacker-controlled|your-string|your-input"
+   },
+   "ru": {
+    "term": "Атака с выбранным открытым текстом",
+    "text": "Атака, в которой атакующий сам выбирает, что будет зашифровано, а потом изучает шифртекст. Звучит как нереалистичная привилегия, но встречается часто: любой сайт, шифрующий данные пользователя (cookie с вашим email, загруженный файл), даёт именно эту возможность.",
+    "match": "выбранн\\p{L}* открыт\\p{L}* текст\\p{L}*|your-string|your-input|наш\\p{L}* ввод\\p{L}*"
+   }
+  },
+  "alignment": {
+   "en": {
+    "term": "Block alignment",
+    "text": "Controlling where block boundaries fall inside a message. Because a block cipher cuts data every 16 bytes, adding or removing a few bytes of your own input shifts everything after it. Attacks on ECB use this to push one unknown byte, or one chosen word, into a block of its own.",
+    "match": "block boundar(?:y|ies)|align(?:ed|ing|ment)?|one byte short|1 byte\\s+short"
+   },
+   "ru": {
+    "term": "Выравнивание по блокам",
+    "text": "Управление тем, где внутри сообщения проходят границы блоков. Блочный шифр режет данные каждые 16 байт, поэтому несколько добавленных или убранных байтов своего ввода сдвигают всё, что идёт после. Атаки на ECB пользуются этим, чтобы вытолкнуть один неизвестный байт или одно нужное слово в отдельный блок.",
+    "match": "границ\\p{L}* блок\\p{L}*|выравнива\\p{L}*|выровнен\\p{L}*|на 1 байт короче"
+   }
+  },
+  "malleability": {
+   "en": {
+    "term": "Malleability",
+    "text": "A cipher is malleable if someone without the key can change the ciphertext so that the plaintext changes in a predictable way. Rearranging ECB blocks and flipping bits in CBC are both examples. It means that encryption hides the content but does not protect it from being altered.",
+    "match": "cut-and-paste|bitflipping|modify the ciphertext|recombined|rearrangement"
+   },
+   "ru": {
+    "term": "Податливость шифра (malleability)",
+    "text": "Шифр податлив, если кто-то без ключа может изменить шифртекст так, что открытый текст изменится предсказуемо. Перестановка блоков ECB и инверсия битов в CBC — примеры этого. Это значит, что шифрование скрывает содержимое, но не защищает его от изменения.",
+    "match": "измените шифртекст|перестановк\\p{L}*|пересобран\\p{L}*|инвертиру\\p{L}*"
+   }
+  },
+  "integrity": {
+   "en": {
+    "term": "Integrity and authentication (MAC)",
+    "text": "Confidentiality means nobody can read a message; integrity means nobody can change it unnoticed. They are separate properties, and plain encryption provides only the first. Integrity is added with a MAC — a short keyed checksum of the ciphertext that the receiver verifies before decrypting.",
+    "match": "integrity(?: protection)?|MAC"
+   },
+   "ru": {
+    "term": "Целостность и аутентификация (MAC)",
+    "text": "Конфиденциальность означает, что сообщение никто не прочтёт; целостность — что его никто незаметно не изменит. Это разные свойства, и простое шифрование даёт только первое. Целостность добавляют с помощью MAC — короткой контрольной суммы шифртекста с ключом, которую получатель проверяет до расшифровки.",
+    "match": "защит\\p{L}* целостности|целостност\\p{L}*|MAC"
+   }
+  },
+  "quoting": {
+   "en": {
+    "term": "Quoting metacharacters",
+    "text": "In a text format some characters have structural meaning: “&” and “=” in k=v strings, “;” in cookies. If user input may contain them, a user can inject extra fields. Quoting (escaping) replaces them with a harmless form such as “%3B”. It is necessary, but it protects only the text before encryption, not the ciphertext.",
+    "match": "metacharacters|quote(?:d|s)?(?: out)?|quoting|sanitis(?:er|ing)"
+   },
+   "ru": {
+    "term": "Экранирование служебных символов",
+    "text": "В текстовом формате у некоторых символов есть структурный смысл: «&» и «=» в строках k=v, «;» в cookie. Если они разрешены во вводе, пользователь может подставить лишние поля. Экранирование заменяет их безобидной формой вроде «%3B». Оно необходимо, но защищает только текст до шифрования, а не шифртекст.",
+    "match": "служебн\\p{L}* символ\\p{L}*|экранир\\p{L}*|фильтр\\p{L}*"
+   }
+  }
+ },
+ "challenges": {
+  "1": [
+   "bit-byte",
+   "hex",
+   "base64",
+   "encoding"
+  ],
+  "2": [
+   "bit-byte",
+   "hex",
+   "xor"
+  ],
+  "3": [
+   "cipher-terms",
+   "xor",
+   "single-byte-xor",
+   "brute-force",
+   "frequency-analysis",
+   "scoring"
+  ],
+  "4": [
+   "single-byte-xor",
+   "brute-force",
+   "frequency-analysis",
+   "scoring",
+   "random-looking"
+  ],
+  "5": [
+   "cipher-terms",
+   "xor",
+   "repeating-key-xor"
+  ],
+  "6": [
+   "repeating-key-xor",
+   "key-length",
+   "hamming",
+   "transposition",
+   "frequency-analysis",
+   "base64"
+  ],
+  "7": [
+   "block-cipher",
+   "aes",
+   "mode",
+   "ecb",
+   "padding",
+   "base64"
+  ],
+  "8": [
+   "block-cipher",
+   "ecb",
+   "deterministic",
+   "random-looking",
+   "hex"
+  ],
+  "9": [
+   "block-cipher",
+   "padding",
+   "bit-byte"
+  ],
+  "10": [
+   "block-cipher",
+   "mode",
+   "cbc",
+   "iv",
+   "xor",
+   "ecb"
+  ],
+  "11": [
+   "oracle",
+   "chosen-plaintext",
+   "ecb",
+   "cbc",
+   "iv",
+   "deterministic"
+  ],
+  "12": [
+   "oracle",
+   "chosen-plaintext",
+   "ecb",
+   "deterministic",
+   "alignment",
+   "base64"
+  ],
+  "13": [
+   "ecb",
+   "oracle",
+   "alignment",
+   "padding",
+   "quoting",
+   "malleability",
+   "integrity"
+  ],
+  "14": [
+   "oracle",
+   "chosen-plaintext",
+   "ecb",
+   "alignment"
+  ],
+  "15": [
+   "padding",
+   "block-cipher"
+  ],
+  "16": [
+   "cbc",
+   "iv",
+   "xor",
+   "malleability",
+   "quoting",
+   "integrity"
+  ]
+ }
+}

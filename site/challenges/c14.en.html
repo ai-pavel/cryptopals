@@ -1,0 +1,25 @@
+<p>
+  Take your oracle function
+  <a href="https://cryptopals.com/sets/2/challenges/12" target="_blank" rel="noopener noreferrer">from #12.</a>
+  Now generate a random count of
+  random bytes and prepend this string to every plaintext. You are now
+  doing:
+</p>
+<pre>AES-128-ECB(random-prefix || attacker-controlled || target-bytes, random-key)</pre>
+<p>
+  Same goal: decrypt the target-bytes.
+</p>
+<aside class="note">
+  
+    <h4>Stop and think for a second.</h4>
+  
+  
+    <p>
+      What's harder than challenge #12 about doing this? How would you overcome that obstacle?
+      The hint is: you're using all the tools you already have; no crazy math is required.
+    </p>
+    <p>
+      Think "STIMULUS" and "RESPONSE".
+    </p>
+  
+</aside>

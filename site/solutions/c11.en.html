@@ -1,0 +1,10 @@
+<h4>Approach</h4>
+<p>Send the oracle 48 identical bytes and count repeated 16-byte blocks in the answer. Any repeat means ECB, none means CBC. The test runs 16 times against an oracle that picks a fresh key, random padding and a random mode on every call.</p>
+<h4>Why this solution</h4>
+<ul>
+<li><b>We choose the plaintext, so we make it maximally repetitive.</b> With a random message the ECB check from challenge 8 only works by luck. With our own input it works every time.</li>
+<li><b>48 bytes, not 32.</b> The oracle puts 5–10 unknown bytes in front, shifting our data off the block boundary. Three blocks' worth of identical bytes guarantees at least two full identical blocks whatever the shift.</li>
+<li><b>One query per decision.</b> The key changes on every call, so comparing two answers is useless; all the evidence has to be inside a single ciphertext.</li>
+<li><b>No false positives.</b> Under CBC two equal blocks would be a 2⁻¹²⁸ coincidence, so “any repeat” needs no threshold.</li>
+<li><b>Seeded randomness.</b> The oracle's choices come from a small fixed-seed generator so all five languages produce the same trace. The detector never sees that state.</li>
+</ul>

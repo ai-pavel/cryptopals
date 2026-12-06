@@ -1,0 +1,10 @@
+<h4>Approach</h4>
+<p>Make two oracle calls with carefully sized emails. The first one is sized so that a block ends exactly after “role=”. The second one makes a block that contains only “admin” plus valid padding. Then join the first two blocks of the first answer with that block of the second.</p>
+<h4>Why this solution</h4>
+<ul>
+<li><b>ECB blocks can be moved around.</b> Each block decrypts on its own, so a block cut from one message is a valid block in another. The attack is pure rearrangement; no key and no guessing.</li>
+<li><b>Lengths do all the work.</b> “email=” is 6 bytes and “&amp;uid=10&amp;role=” is 13, so a 13-byte email pushes “user” into a block of its own, which we simply drop.</li>
+<li><b>The padding is smuggled in through the email.</b> The pasted block must be a correct final block, so the email carries “admin” followed by eleven 0x0B bytes. The sanitiser only removes “&amp;” and “=”, so these bytes pass.</li>
+<li><b>Sanitising the input was not the bug.</b> profile_for really does stop “&amp;role=admin”. The flaw is using encryption without integrity protection: the server cannot tell that the ciphertext was reassembled.</li>
+<li><b>The player has four steps:</b> query A, query B, the paste, and what the server sees after decrypting.</li>
+</ul>

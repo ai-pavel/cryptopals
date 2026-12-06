@@ -73,3 +73,83 @@ export function barChart({ title, items, mark = -1, markNote, selected = -1, onS
   if (markNote) root.append(h("div", { class: "note" }, h("i"), markNote));
   return root;
 }
+
+/**
+ * Step player: ⏮ ◀ ▶ ▶| ⏭, a scrubber and a speed switch around a stage that shows one step.
+ * render(i) returns the nodes for step i; label(i) is an optional short caption.
+ */
+export function player({ count, render, label, start = 0, delay = 700 }) {
+  const stage = h("div", { class: "stage" });
+  const pos = h("span", { class: "pos" });
+  const slider = h("input", { type: "range", min: 0, max: Math.max(count - 1, 0), value: start, "aria-label": tr("Шаг", "Step") });
+  let i = start, timer = null, speed = 1;
+
+  const go = (n) => {
+    i = Math.max(0, Math.min(count - 1, n));
+    slider.value = i;
+    pos.textContent = `${tr("Шаг", "Step")} ${i + 1} / ${count}${label ? ` · ${label(i)}` : ""}`;
+    stage.replaceChildren(...[].concat(render(i)));
+  };
+  const stop = () => {
+    clearInterval(timer);
+    timer = null;
+    playBtn.textContent = "▶";
+    playBtn.title = tr("Воспроизвести", "Play");
+  };
+  const play = () => {
+    if (i >= count - 1) go(0);
+    playBtn.textContent = "⏸";
+    playBtn.title = tr("Пауза", "Pause");
+    timer = setInterval(() => {
+      if (!root.isConnected || i >= count - 1) stop(); // the page moved on or the run is over
+      else go(i + 1);
+    }, delay / speed);
+  };
+  const button = (text, title, fn) => h("button", { type: "button", title, "aria-label": title, onclick: fn }, text);
+  const playBtn = button("▶", tr("Воспроизвести", "Play"), () => (timer ? stop() : play()));
+  const speedBtn = button("1×", tr("Скорость", "Speed"), () => {
+    speed = speed >= 8 ? 1 : speed * 2;
+    speedBtn.textContent = `${speed}×`;
+    if (timer) { stop(); play(); }
+  });
+  slider.oninput = () => { stop(); go(Number(slider.value)); };
+
+  const root = h("div", { class: "player", tabindex: 0 },
+    h("div", { class: "controls" },
+      button("⏮", tr("В начало", "First step"), () => { stop(); go(0); }),
+      button("◀", tr("Назад", "Previous step"), () => { stop(); go(i - 1); }),
+      playBtn,
+      button("▶▏", tr("Вперёд", "Next step"), () => { stop(); go(i + 1); }),
+      button("⏭", tr("В конец", "Last step"), () => { stop(); go(count - 1); }),
+      slider, speedBtn),
+    pos, stage);
+  root.onkeydown = (e) => {
+    if (e.target === slider) return;
+    if (e.key === "ArrowRight") { stop(); go(i + 1); }
+    else if (e.key === "ArrowLeft") { stop(); go(i - 1); }
+    else if (e.key === " ") { e.preventDefault(); timer ? stop() : play(); }
+  };
+  go(start);
+  return root;
+}
+
+/** A row of 16-byte blocks as chips. color(block, i) returns a series number 1..8 or 0 for neutral. */
+export function blockChips(blocks, { text = (b) => b.match(/.{8}/g).join(" "), color, note = () => "" } = {}) {
+  if (!color) {
+    // Default: every group of identical blocks gets its own colour.
+    const seen = new Map();
+    for (const b of blocks) seen.set(b, (seen.get(b) ?? 0) + 1);
+    const groups = [...seen].filter(([, c]) => c > 1).map(([b]) => b);
+    color = (b) => groups.indexOf(b) + 1;
+    note = (b) => (seen.get(b) > 1 ? `  ×${seen.get(b)}` : "");
+  }
+  return h("div", { class: "chips" }, blocks.map((b, i) => {
+    const c = color(b, i);
+    return h("span", { class: "chip", style: c ? `border-left-color:var(--series-${((c - 1) % 8) + 1})` : "" },
+      `${String(i).padStart(2, " ")}  ${text(b, i)}${note(b, i)}`);
+  }));
+}
+
+/** Verdict with an icon and a label, never colour alone. */
+export const verdict = (ok, textOk, textBad) =>
+  h("span", { class: ok ? "good" : "bad" }, ok ? `✓ ${textOk}` : `✗ ${textBad}`);

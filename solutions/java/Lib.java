@@ -3,11 +3,17 @@ import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.security.GeneralSecurityException;
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Base64;
+import java.util.HashSet;
 import java.util.HexFormat;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import javax.crypto.Cipher;
+import javax.crypto.spec.SecretKeySpec;
 
 /** Shared primitives for the cryptopals solutions (Java). */
 public final class Lib {
@@ -115,5 +121,130 @@ public final class Lib {
         var map = new LinkedHashMap<String, Object>();
         for (int i = 0; i < pairs.length; i += 2) map.put((String) pairs[i], pairs[i + 1]);
         return map;
+    }
+
+    public static byte[] concat(byte[]... parts) {
+        int n = 0;
+        for (var p : parts) n += p.length;
+        var out = new byte[n];
+        int at = 0;
+        for (var p : parts) {
+            System.arraycopy(p, 0, out, at, p.length);
+            at += p.length;
+        }
+        return out;
+    }
+
+    /** Appends N bytes of value N so the length becomes a multiple of size (a full block if aligned). */
+    public static byte[] pkcs7Pad(byte[] data, int size) {
+        int n = size - data.length % size;
+        var out = Arrays.copyOf(data, data.length + n);
+        Arrays.fill(out, data.length, out.length, (byte) n);
+        return out;
+    }
+
+    public static byte[] pkcs7Pad(byte[] data) {
+        return pkcs7Pad(data, 16);
+    }
+
+    /** Strips PKCS#7 padding; throws IllegalArgumentException if the padding is malformed. */
+    public static byte[] pkcs7Unpad(byte[] data) {
+        if (data.length == 0 || data.length % 16 != 0) throw new IllegalArgumentException("bad_length");
+        int n = data[data.length - 1] & 0xff;
+        if (n == 0 || n > 16) throw new IllegalArgumentException("bad_value");
+        for (int i = data.length - n; i < data.length; i++) {
+            if ((data[i] & 0xff) != n) throw new IllegalArgumentException("mismatch");
+        }
+        return Arrays.copyOf(data, data.length - n);
+    }
+
+    /** The data split into 16-byte blocks (the last one may be shorter). */
+    public static List<byte[]> blocks(byte[] data) {
+        var out = new ArrayList<byte[]>();
+        for (int i = 0; i < data.length; i += 16) {
+            out.add(Arrays.copyOfRange(data, i, Math.min(i + 16, data.length)));
+        }
+        return out;
+    }
+
+    /** The 16-byte blocks as hex strings: handy for JSON and for comparing blocks. */
+    public static List<String> hexBlocks(byte[] data) {
+        return blocks(data).stream().map(Lib::hex).toList();
+    }
+
+    /** Number of 16-byte blocks that duplicate an earlier block. */
+    public static int countRepeats(byte[] data) {
+        var blocks = hexBlocks(data);
+        return blocks.size() - new HashSet<>(blocks).size();
+    }
+
+    /** Only the AES block transform comes from javax.crypto; the modes are written by hand. */
+    private static byte[] aes(int mode, byte[] key, byte[] data) {
+        try {
+            var aes = Cipher.getInstance("AES/ECB/NoPadding");
+            aes.init(mode, new SecretKeySpec(key, "AES"));
+            var out = new byte[data.length];
+            for (int i = 0; i < data.length; i += 16) aes.doFinal(data, i, 16, out, i);
+            return out;
+        } catch (GeneralSecurityException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    public static byte[] ecbEncrypt(byte[] key, byte[] data) {
+        return aes(Cipher.ENCRYPT_MODE, key, data);
+    }
+
+    public static byte[] ecbDecrypt(byte[] key, byte[] data) {
+        return aes(Cipher.DECRYPT_MODE, key, data);
+    }
+
+    /** CBC: each plaintext block is XORed with the previous ciphertext block before encryption. */
+    public static byte[] cbcEncrypt(byte[] key, byte[] iv, byte[] data) {
+        var out = new byte[data.length];
+        var prev = iv;
+        for (int i = 0; i < data.length; i += 16) {
+            prev = ecbEncrypt(key, xorRepeat(Arrays.copyOfRange(data, i, i + 16), prev));
+            System.arraycopy(prev, 0, out, i, 16);
+        }
+        return out;
+    }
+
+    public static byte[] cbcDecrypt(byte[] key, byte[] iv, byte[] data) {
+        var out = ecbDecrypt(key, data);
+        for (int i = 0; i < out.length; i++) out[i] ^= i < 16 ? iv[i] : data[i - 16];
+        return out;
+    }
+
+    /**
+     * xorshift32: deterministic "randomness", so every language produces the same trace.
+     *
+     * The attacks never look at this state: keys and prefixes stay unknown to the attacking code.
+     */
+    public static final class Rng {
+        private int x; // an unsigned 32-bit value: hence >>> and remainderUnsigned
+
+        public Rng(int seed) {
+            x = seed ^ 0x9E3779B9;
+            if (x == 0) x = 1;
+        }
+
+        public int u32() {
+            x ^= x << 13;
+            x ^= x >>> 17;
+            x ^= x << 5;
+            return x;
+        }
+
+        /** Uniform-ish integer in [lo, hi]. */
+        public int randint(int lo, int hi) {
+            return lo + Integer.remainderUnsigned(u32(), hi - lo + 1);
+        }
+
+        public byte[] bytes(int n) {
+            var out = new byte[n];
+            for (int i = 0; i < n; i++) out[i] = (byte) (u32() >>> 16);
+            return out;
+        }
     }
 }

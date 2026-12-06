@@ -1,0 +1,9 @@
+<h4>Approach</h4>
+<p>Decrypt block by block: run each ciphertext block through AES decryption, then XOR the result with the previous ciphertext block (the IV for the first one). At the end strip the PKCS#7 padding. As a check, encrypt the result again with our own CBC and compare with the file.</p>
+<h4>Why this solution</h4>
+<ul>
+<li><b>Built from the single-block primitive.</b> CBC is only a wiring diagram around the block cipher: one XOR per block. Writing it by hand shows that, and the challenge forbids ready-made CBC anyway.</li>
+<li><b>Both directions are implemented.</b> Decryption solves the challenge; encryption is needed by every later attack in this set, and the round trip proves the two agree.</li>
+<li><b>Every block records four values</b> (ciphertext, AES output, previous block, plaintext) so the player can show exactly where the XOR happens. This is the picture challenges 16 and 17 rely on.</li>
+<li><b>Why CBC exists.</b> The XOR with the previous ciphertext block makes equal plaintext blocks encrypt differently, which removes the ECB pattern leak seen in challenge 8.</li>
+</ul>
