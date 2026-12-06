@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cryptopals — solutions and visualizations</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="layout">
+  <nav aria-label="Cryptopals">
+    <div class="brand">
+      <strong>Cryptopals</strong>
+      <div class="uilang" id="uilang" role="group" aria-label="Interface language"></div>
+    </div>
+    <div id="nav"></div>
+  </nav>
+  <main>
+    <header>
+      <div class="crumb" id="crumb"></div>
+      <h1 id="title"></h1>
+      <div class="langs" id="langs" role="tablist"></div>
+      <div class="status" id="status"></div>
+    </header>
+    <details class="panel" id="sec-task" open>
+      <summary><h2 id="h-task"></h2></summary>
+      <div id="task" class="task"></div>
+      <p class="origin"><a id="origin" target="_blank" rel="noopener noreferrer"></a></p>
+    </details>
+    <details class="panel" id="sec-sol">
+      <summary><h2 id="h-sol"></h2></summary>
+      <div id="sol" class="task"></div>
+    </details>
+    <details class="panel" id="sec-viz">
+      <summary><h2 id="h-viz"></h2></summary>
+      <div id="viz" class="viz"></div>
+    </details>
+    <details class="panel" id="sec-src">
+      <summary><h2 id="h-src"></h2></summary>
+      <div class="srcbar">
+        <div class="files" id="files" role="tablist"></div>
+        <button id="copy" class="copy" type="button"></button>
+      </div>
+      <pre id="source" class="source"></pre>
+    </details>
+  </main>
+</div>
+<script type="module" src="app.js"></script>
+</body>
+</html>

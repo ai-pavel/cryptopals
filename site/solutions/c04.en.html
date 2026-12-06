@@ -1,0 +1,9 @@
+<h4>Approach</h4>
+<p>Run the challenge 3 attack on every line of the file: for each line find the best single-byte key and its score. The line with the highest score overall is the encrypted one, and its best key decrypts it.</p>
+<h4>Why this solution</h4>
+<ul>
+<li><b>It reuses the scoring function unchanged.</b> All lines have the same length, so their scores are directly comparable and no normalisation is needed.</li>
+<li><b>A global maximum instead of a threshold.</b> We know exactly one line is real, so picking the best score avoids inventing a cut-off value for “looks like English”.</li>
+<li><b>Brute force is cheap.</b> 327 lines × 256 keys × 30 bytes is about 2.5 million byte operations — milliseconds in every language.</li>
+<li><b>The gap is large.</b> For random bytes even the best of 256 keys still leaves non-printable characters, so the true line stands far above the rest, as the chart shows.</li>
+</ul>

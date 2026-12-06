@@ -1,0 +1,27 @@
+<p>
+  The Base64-encoded content
+  <a href="https://cryptopals.com/static/challenge-data/7.txt" target="_blank" rel="noopener noreferrer">in this file</a>
+  has been encrypted via AES-128 in ECB mode under the key
+</p>
+<pre>"YELLOW SUBMARINE".</pre>
+<p>
+  (case-sensitive, without the quotes; exactly 16 characters; I like "YELLOW SUBMARINE" because it's exactly 16 bytes long,
+  and now you do too).
+</p>
+<p>
+  Decrypt it. You know the key, after all.
+</p>
+<p>
+  Easiest way: use OpenSSL::Cipher and give it AES-128-ECB as the cipher.
+</p>
+<aside class="note">
+  
+    <h4>Do this with code.</h4>
+  
+  
+    <p>
+      You can obviously decrypt this using the OpenSSL command-line tool, but we're having you get ECB
+      working in code for a reason. You'll need it <i>a lot</i> later on, and not just for attacking ECB.
+    </p>
+  
+</aside>

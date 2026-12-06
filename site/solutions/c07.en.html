@@ -1,0 +1,9 @@
+<h4>Approach</h4>
+<p>Decode the file from base64, split it into 16-byte blocks, decrypt every block independently with AES-128 under the given key, then remove the PKCS#7 padding from the end.</p>
+<h4>Why this solution</h4>
+<ul>
+<li><b>The ECB loop is written by hand over a single-block primitive.</b> Calling a ready-made “AES-ECB decrypt” would be one line, but the next sets build CBC and CTR out of exactly this block operation, so the code is shaped around it from the start.</li>
+<li><b>AES itself is not reimplemented where the standard library has it.</b> Go, Java and TypeScript use their built-in single-block AES and Rust uses the <code>aes</code> crate. The challenge is about the mode, not the cipher.</li>
+<li><b>Python is the exception:</b> its standard library has no AES, so the reference solution carries a small pure-Python AES-128 instead of adding a third-party dependency.</li>
+<li><b>Padding is stripped explicitly</b> by reading the last byte, because the library's automatic padding is turned off to keep block handling visible.</li>
+</ul>

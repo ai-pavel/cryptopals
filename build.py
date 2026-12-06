@@ -1,0 +1,150 @@
+#!/usr/bin/env python3
+"""Builds the solutions in every language, runs them and packs the traces for the site.
+
+    python3 build.py                 # every language, every challenge
+    python3 build.py --lang go rust  # selected languages only
+    python3 build.py --only 3 6      # selected challenges only
+
+Output: site/traces/<lang>/cNN.json and site/manifest.json.
+Python is the reference: the data field of every other language must match it exactly.
+"""
+import argparse
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+SITE = ROOT / "site"
+
+# source is the path template of a challenge file; shared lists common files the site shows next to it.
+LANGS = {
+    "python": {
+        "label": "Python",
+        "source": "solutions/python/c{n:02d}.py",
+        "shared": ["solutions/python/lib.py", "solutions/python/aes.py"],
+        "build": None,
+        "run": ["python3", "solutions/python/main.py"],
+    },
+    "go": {
+        "label": "Go",
+        "source": "solutions/go/c{n:02d}.go",
+        "shared": ["solutions/go/lib.go"],
+        "build": ["go", "build", "-C", "solutions/go", "-o", "../../.build/go/cryptopals", "."],
+        "run": [".build/go/cryptopals"],
+    },
+    "rust": {
+        "label": "Rust",
+        "source": "solutions/rust/src/c{n:02d}.rs",
+        "shared": ["solutions/rust/src/lib.rs"],
+        "build": ["cargo", "build", "--release", "--quiet",
+                  "--manifest-path", "solutions/rust/Cargo.toml"],
+        "run": ["solutions/rust/target/release/cryptopals"],
+    },
+    "ts": {
+        "label": "TypeScript",
+        "source": "solutions/ts/c{n:02d}.ts",
+        "shared": ["solutions/ts/lib.ts"],
+        "build": None,
+        "run": ["node", "solutions/ts/main.ts"],
+    },
+    "java": {
+        "label": "Java",
+        "source": "solutions/java/C{n:02d}.java",
+        "shared": ["solutions/java/Lib.java"],
+        "build": ["sh", "-c", "javac -d .build/java solutions/java/*.java"],
+        "run": ["java", "-cp", ".build/java", "Main"],
+    },
+}
+
+
+def run_challenge(lang: str, cfg: dict, n: int) -> dict:
+    proc = subprocess.run(cfg["run"] + [str(n)], cwd=ROOT, capture_output=True,
+                          text=True, timeout=600)
+    if proc.returncode != 0:
+        raise RuntimeError(proc.stderr.strip()[-2000:] or f"exit code {proc.returncode}")
+    trace = json.loads(proc.stdout)
+    if trace.get("challenge") != n or trace.get("language") != lang:
+        raise RuntimeError("trace is for a different challenge or language")
+    return trace
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--lang", nargs="*", default=list(LANGS))
+    ap.add_argument("--only", nargs="*", type=int)
+    args = ap.parse_args()
+
+    meta = json.loads((ROOT / "challenges.json").read_text())
+    failures = 0
+
+    for lang in args.lang:
+        cfg = LANGS[lang]
+        todo = [c for c in meta["challenges"]
+                if (ROOT / cfg["source"].format(n=c["n"])).exists()
+                and (not args.only or c["n"] in args.only)]
+        if not todo:
+            continue
+        if cfg["build"]:
+            (ROOT / ".build" / lang).mkdir(parents=True, exist_ok=True)
+            built = subprocess.run(cfg["build"], cwd=ROOT, capture_output=True, text=True)
+            if built.returncode != 0:
+                print(f"[{lang}] build failed:\n{built.stderr[-3000:]}")
+                failures += len(todo)
+                continue
+        out_dir = SITE / "traces" / lang
+        out_dir.mkdir(parents=True, exist_ok=True)
+        for c in todo:
+            n = c["n"]
+            name = f"c{n:02d}"
+            src = cfg["source"].format(n=n)
+            try:
+                trace = run_challenge(lang, cfg, n)
+            except Exception as e:  # noqa: BLE001 — report any cause
+                print(f"[{lang}] {name} ERROR: {e}")
+                failures += 1
+                continue
+            problems = []
+            if "expected" in c and trace["answer"] != c["expected"]:
+                problems.append("answer differs from the expected one")
+            ref = SITE / "traces" / "python" / f"{name}.json"
+            if lang != "python" and ref.exists():
+                if json.loads(ref.read_text())["data"] != trace["data"]:
+                    problems.append("data differs from the Python reference")
+            trace.update(
+                ok=not problems,
+                problems=problems,
+                source_path=src,
+                source=(ROOT / src).read_text(),
+            )
+            (out_dir / f"{name}.json").write_text(json.dumps(trace, ensure_ascii=False))
+            status = "ok" if not problems else "PROBLEM: " + "; ".join(problems)
+            print(f"[{lang}] {name} {trace['elapsed_us'] / 1000:9.2f} ms  {status}")
+            failures += bool(problems)
+
+    # The manifest is built from every trace on disk, not only from this run.
+    manifest = {"sets": meta["sets"], "languages": [], "challenges": []}
+    for lang, cfg in LANGS.items():
+        if (SITE / "traces" / lang).exists():
+            shared = [{"path": p, "source": (ROOT / p).read_text()}
+                      for p in cfg["shared"] if (ROOT / p).exists()]
+            (SITE / "traces" / lang / "shared.json").write_text(
+                json.dumps(shared, ensure_ascii=False))
+            manifest["languages"].append({"id": lang, "label": cfg["label"]})
+    for c in meta["challenges"]:
+        runs = {}
+        for lang in LANGS:
+            p = SITE / "traces" / lang / f"c{c['n']:02d}.json"
+            if p.exists():
+                t = json.loads(p.read_text())
+                runs[lang] = {"ok": t["ok"], "elapsed_us": t["elapsed_us"]}
+        manifest["challenges"].append(
+            {"n": c["n"], "set": c["set"], "title": c["title"], "runs": runs})
+    (SITE / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False))
+
+    print(f"\nproblems: {failures}")
+    return 1 if failures else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

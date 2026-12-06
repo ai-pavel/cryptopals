@@ -1,0 +1,8 @@
+<h4>Approach</h4>
+<p>Decode the hex string into raw bytes, then encode those bytes as base64 by hand: take 3 bytes at a time, join them into one 24-bit number, cut it into four 6-bit values and use each as an index into the 64-character alphabet. A final group of 1 or 2 bytes is padded with zero bits and marked with <code>=</code>.</p>
+<h4>Why this solution</h4>
+<ul>
+<li><b>The encoder is written by hand</b> although every language has one in its standard library. The challenge exists to make you understand the encoding, and the hand-written version is about ten lines and looks the same in all five languages.</li>
+<li><b>Everything goes through raw bytes.</b> Converting hex text to base64 text directly is possible but breaks the Cryptopals rule; every later challenge needs bytes anyway.</li>
+<li><b>Decoding uses the standard library.</b> Later challenges only need base64 to read input files, so there is nothing to learn from rewriting the decoder.</li>
+</ul>

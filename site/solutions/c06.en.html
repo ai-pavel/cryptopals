@@ -1,0 +1,14 @@
+<h4>Approach</h4>
+<ol>
+<li><b>Key length.</b> For every candidate size from 2 to 40, cut the ciphertext into blocks of that size and average the Hamming distance between each pair of neighbouring blocks, per byte. The size with the smallest value is the key length.</li>
+<li><b>Key bytes.</b> Read the ciphertext column by column: column <code>j</code> holds every byte encrypted with key byte <code>j</code>. Each column is a single-byte XOR cipher and is broken with the challenge 3 scoring.</li>
+<li><b>Decrypt</b> the whole text with the recovered key.</li>
+</ol>
+<h4>Why this solution</h4>
+<ul>
+<li><b>Why Hamming distance finds the length.</b> When two blocks are aligned to the key, XORing them cancels the key and leaves the XOR of two pieces of English text, which differ in about 2–3 bits per byte. With a wrong length the result looks random — about 4 bits per byte.</li>
+<li><b>All neighbouring block pairs, not just the first two.</b> The challenge suggests two blocks, or four as an improvement. Two blocks give a very noisy estimate and often pick a wrong length; averaging over the whole ciphertext makes the minimum unambiguous and removes the need to try several candidates.</li>
+<li><b>Integer distance × 1000.</b> As everywhere in this project, integer arithmetic keeps the traces of all five languages identical.</li>
+<li><b>Each column independently.</b> Once the length is known the problem splits into 29 small problems that are already solved; with about 99 bytes per column the frequency score is very reliable.</li>
+<li><b>Not Kasiski or index of coincidence.</b> Both classical methods would also find the length, but the Hamming approach is what the challenge teaches and is the one reused later against fixed-nonce CTR.</li>
+</ul>

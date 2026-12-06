@@ -1,0 +1,9 @@
+<h4>Approach</h4>
+<p>Split every ciphertext into 16-byte blocks and count how many of them are repeats (number of blocks minus number of distinct blocks). The line with the most repeats is the ECB one.</p>
+<h4>Why this solution</h4>
+<ul>
+<li><b>It exploits the one property the challenge names.</b> ECB is deterministic, so equal plaintext blocks give equal ciphertext blocks. No key and no decryption are needed.</li>
+<li><b>Any repeat is decisive.</b> For random-looking data the chance that two of ten 16-byte blocks coincide is about 2<sup>−122</sup>, so there are no false positives and no threshold to tune.</li>
+<li><b>A set of blocks instead of pairwise comparison.</b> Counting distinct blocks is linear in the input and is the shortest code in every language.</li>
+<li><b>Only aligned blocks are compared.</b> This is enough because the repeated plaintext here happens to be block-aligned; detecting unaligned repeats needs an oracle and comes up in set 2.</li>
+</ul>

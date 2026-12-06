@@ -1,0 +1,8 @@
+<h4>Approach</h4>
+<p>Decode both hex strings into bytes and XOR them position by position into a new buffer.</p>
+<h4>Why this solution</h4>
+<ul>
+<li><b>There is no algorithmic choice here</b> — the point is to get a byte-level XOR helper that the rest of the set builds on.</li>
+<li><b>XOR is done on bytes, not on hex digits or big integers.</b> Treating the inputs as two large numbers would also work for this example, but it drops leading zero bytes and does not generalise to keys and streams.</li>
+<li><b>The result is a new buffer</b> rather than an in-place change, so both inputs stay available for the visualization.</li>
+</ul>

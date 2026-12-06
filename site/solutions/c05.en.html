@@ -1,0 +1,8 @@
+<h4>Approach</h4>
+<p>XOR byte <code>i</code> of the plaintext with byte <code>i mod len(key)</code> of the key, then print the result as hex.</p>
+<h4>Why this solution</h4>
+<ul>
+<li><b>Index arithmetic instead of building a repeated key.</b> Stretching the key to the message length and reusing the fixed XOR from challenge 2 works, but allocates a second buffer for nothing.</li>
+<li><b>One function for both directions.</b> XOR is its own inverse, so the same helper decrypts in challenge 6.</li>
+<li><b>The newline is part of the plaintext.</b> The two lines are encrypted as one buffer with a single <code>\n</code> between them; encrypting them separately restarts the key and gives a different answer.</li>
+</ul>

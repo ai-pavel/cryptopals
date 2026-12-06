@@ -1,0 +1,10 @@
+<h4>Approach</h4>
+<p>Try all 256 possible key bytes. Each candidate decryption gets a score: the sum of English letter frequencies (in per mille, with the space as the most frequent character) over its bytes, minus 200 for every non-printable byte. The key with the highest score wins; on a tie the smaller key is taken.</p>
+<h4>Why this solution</h4>
+<ul>
+<li><b>Exhaustive search is exact here.</b> The key space is only 256 values, so there is no reason for anything smarter than trying them all.</li>
+<li><b>A frequency sum instead of a chi-squared test.</b> Chi-squared is the textbook metric, but on a 34-byte message it is noisy and it needs floating point. A plain weighted sum ranks the correct key first just as reliably.</li>
+<li><b>Integer arithmetic only.</b> All five languages must produce an identical trace, and integer scores are the same everywhere, while floats could differ in the last digits and change the ordering of near-ties.</li>
+<li><b>A heavy penalty for non-printable bytes.</b> Wrong keys almost always produce control characters, so the penalty separates garbage from text far better than letter frequencies alone.</li>
+<li><b>The space counts.</b> It is the most common character in English text; ignoring it makes keys that turn spaces into letters look better than they are.</li>
+</ul>

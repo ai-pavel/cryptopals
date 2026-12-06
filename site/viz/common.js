@@ -1,0 +1,75 @@
+// Shared building blocks of the visualizations.
+import { tr } from "../i18n.js";
+export { tr };
+export function h(tag, attrs = {}, ...kids) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === "class") el.className = v;
+    else if (k.startsWith("on")) el[k] = v;
+    else if (k === "style") el.style.cssText = v;
+    else el.setAttribute(k, v);
+  }
+  el.append(...kids.flat().filter((x) => x !== null && x !== undefined && x !== false));
+  return el;
+}
+export const hexBytes = (hex) => Array.from({ length: hex.length / 2 }, (_, i) => parseInt(hex.substr(i * 2, 2), 16));
+export const strBytes = (s) => Array.from(s, (c) => c.charCodeAt(0));
+export const hex2 = (b) => b.toString(16).padStart(2, "0");
+export const bits = (v, n = 8) => v.toString(2).padStart(n, "0");
+export const chr = (b) => (b === 32 ? "␣" : b > 32 && b < 127 ? String.fromCharCode(b) : b === 10 ? "↵" : "·");
+export const text = (bytes) => bytes.map((b) => (b >= 32 && b < 127 ? String.fromCharCode(b) : b === 10 ? "\n" : "·")).join("");
+export const keyLabel = (k) => `0x${hex2(k)} «${chr(k)}»`;
+
+export function kv(pairs) {
+  return h("div", { class: "kv" }, Object.entries(pairs).map(([k, v]) =>
+    h("div", {}, h("span", { class: "k" }, k), h("span", { class: "v" }, String(v)))));
+}
+
+// A byte cell: character on top, hex below; cls is e.g. k1..k8 for a colour mark.
+export function cell(b, cls = "") {
+  return h("span", { class: `cell ${cls}` }, h("span", { class: "c" }, chr(b)), h("span", { class: "x" }, hex2(b)));
+}
+
+/**
+ * A bar chart with a tooltip and bar selection.
+ * items: [{label, value, tip}], mark is the index of the highlighted bar (the winner),
+ * selected is the index of the chosen bar, onSelect(i) fires on click.
+ */
+export function barChart({ title, items, mark = -1, markNote, selected = -1, onSelect, height = 180, xLabels }) {
+  const values = items.map((d) => d.value);
+  const max = Math.max(0, ...values), min = Math.min(0, ...values);
+  const span = max - min || 1;
+  const y = (v) => ((max - v) / span) * 100; // % from the top
+  const root = h("div", { class: `chart ${items.length <= 60 ? "sparse" : ""}` });
+  if (title) root.append(h("div", { class: "title" }, title));
+  const tip = h("div", { class: "tip", style: "display:none" });
+  const plot = h("div", { class: "plot", style: `height:${height}px` });
+  const cols = items.map((d, i) => {
+    const top = Math.min(y(d.value), y(0)), ht = Math.abs(y(d.value) - y(0));
+    const col = h("div", { class: `col ${i === mark ? "mark" : ""} ${i === selected ? "sel" : ""}` },
+      h("div", { class: "bar", style: `top:${top}%;height:${Math.max(ht, 0.6)}%` }));
+    col.onmouseenter = () => {
+      tip.textContent = d.tip ?? `${d.label}: ${d.value}`;
+      tip.style.display = "";
+      tip.style.left = `${col.offsetLeft + plot.offsetLeft + col.offsetWidth / 2}px`;
+      tip.style.top = `${plot.offsetTop}px`;
+    };
+    col.onclick = () => {
+      cols.forEach((c) => c.classList.remove("sel"));
+      col.classList.add("sel");
+      onSelect?.(i);
+    };
+    return col;
+  });
+  plot.onmouseleave = () => { tip.style.display = "none"; };
+  plot.append(...cols);
+  const wrap = h("div", { style: "position:relative" }, plot,
+    h("div", { class: "zero", style: `top:${y(0)}%` }),
+    h("div", { class: "tick", style: "top:0" }, String(max)),
+    min < 0 ? h("div", { class: "tick", style: "top:100%" }, String(min)) : null,
+    min < 0 && y(0) > 12 && y(0) < 88 ? h("div", { class: "tick", style: `top:${y(0)}%` }, "0") : null);
+  root.append(wrap, tip);
+  if (xLabels) root.append(h("div", { class: "xaxis" }, xLabels.map((l) => h("span", {}, l))));
+  if (markNote) root.append(h("div", { class: "note" }, h("i"), markNote));
+  return root;
+}
