@@ -1,0 +1,17 @@
+<h4>Approach</h4>
+<ol>
+<li>Intercept a ciphertext of five blocks, C₁…C₅ (a 79-byte URL string, padded).</li>
+<li>Replace the second block with 16 zero bytes and the third with a copy of C₁; leave the rest alone.</li>
+<li>Send it. The decrypted text is full of bytes above 127, so the receiver raises its “not ASCII” error — and the error carries the decrypted bytes.</li>
+<li>XOR the first and the third block of that text. The result is the IV, and the IV is the key.</li>
+</ol>
+<h4>Why this solution</h4>
+<ul>
+<li><b>Why the XOR gives the key.</b> CBC decryption computes Pᵢ = AES⁻¹(Cᵢ) XOR Cᵢ₋₁, with the IV in place of C₀. The first block of the forgery decrypts to AES⁻¹(C₁) XOR IV. The third block is C₁ again, preceded by zeros, so it decrypts to AES⁻¹(C₁) XOR 0 — the bare AES⁻¹(C₁). XOR the two and AES⁻¹(C₁) cancels, leaving the IV.</li>
+<li><b>The zero block is a convenience, not a requirement.</b> Any known block X in the second position works: the key is then P′₁ XOR P′₃ XOR X. Zeros save that last XOR.</li>
+<li><b>One request, no search.</b> Nothing is guessed or repeated. The recovered key 63a048a9…ffbc equals the receiver's key, and decrypting the original ciphertext with it gives back the message — both checks are in the trace.</li>
+<li><b>The error is the leak.</b> The attack needs the receiver to hand back the garbled plaintext. Blocks 2, 3 and 4 of the forgery decrypt to effectively random bytes, so at least one byte above 127 is practically certain and the error always fires. A receiver that only said “bad message” would not leak the key this way.</li>
+<li><b>The tail is kept, though the statement drops it.</b> The statement writes the forgery as C₁, 0, C₁; the code keeps C₄ and C₅ after it, so the message stays at its original length. For this receiver it makes no difference: it does not check the padding, only the ASCII range.</li>
+<li><b>What is simplified.</b> The receiver is a local function and its error is an exception that carries the bytes. The key is 16 bytes from a fixed-seed generator, so the trace is identical in every language.</li>
+<li><b>The lesson.</b> An IV is designed to be public; a key is not. Using one value for both means that anything revealing the IV — and CBC decryption reveals it readily — reveals the key. And error messages should not contain decrypted data.</li>
+</ul>

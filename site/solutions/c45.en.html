@@ -1,0 +1,15 @@
+<h4>Approach</h4>
+<ol>
+<li>Let the signing and verifying functions take the generator g as a parameter, plus a switch that turns off the check 0 &lt; r &lt; q (to model an implementation that forgot it).</li>
+<li>With g = 0: generate a key, sign “Hello, world”, and verify that one signature against both messages — with and without the range check.</li>
+<li>With g = p + 1: take a random z, build r = (yᶻ mod p) mod q and s = r / z mod q without using the private key, and verify that signature against both messages.</li>
+</ol>
+<h4>Why this solution</h4>
+<ul>
+<li><b>What goes wrong with g = 0.</b> Zero to any power is zero, so the public key is 0 and r is 0 for every k. The verifier computes (g^u₁ · y^u₂ mod p) mod q, gets 0, and finds it equal to r. The message enters only through u₁, the exponent of a zero. One signature therefore passes for every message: 2 of 2 here.</li>
+<li><b>Why the check had to be switched off.</b> The standard tells the verifier to reject r outside 0 &lt; r &lt; q, and our code does so by default — which stops g = 0 completely: the strict verifier rejects both messages. The signer, too, normally refuses to output r = 0. The trace shows both behaviours side by side, so it is clear that this half of the attack only hits an implementation that skips the check.</li>
+<li><b>What goes wrong with g = p + 1.</b> Modulo p this g is 1, and 1 to any power is 1. The factor g^u₁ vanishes from verification, and what is left is (y^(r/s) mod p) mod q. Choosing s = r / z makes the exponent equal to z, and r was defined as (yᶻ mod p) mod q — so the check passes by construction, for any message, with no private key. Here r and s are ordinary non-zero numbers, and the fully strict verifier accepts both messages.</li>
+<li><b>What the run does not show.</b> The statement speaks of a magic signature for <i>any</i> public key. In this run the key itself was generated with g = p + 1, so y = 1 and r = 1. The algebra above holds for every y, but only this case is in the trace. Likewise, the g = 0 case uses a signature made by the signer; any pair with r = 0 would pass the sloppy verifier just as well.</li>
+<li><b>Why both cases and not just one.</b> They fail differently. g = 0 is caught by a check on the signature; g = p + 1 is not, and can only be caught by checking the parameters themselves: g must lie strictly between 1 and p and have order q. The answer “4/4” counts the forgeries accepted across both cases.</li>
+<li><b>The lesson.</b> The group parameters are part of the key. A protocol that lets the other side propose them must validate them, or better, use fixed well-known ones. This is the signature counterpart of challenge 35, where a malicious g broke Diffie–Hellman.</li>
+</ul>

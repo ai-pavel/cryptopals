@@ -1,0 +1,12 @@
+<h4>Approach</h4>
+<p>Exactly the attack of challenge 16 with the mode swapped. Submit “:admin&lt;true:” — characters one bit away from the quoted “;” and “=”. The known prefix is 32 bytes long, so our data occupies bytes 32–43 of the message. Flip the lowest bit of ciphertext bytes 32, 38 and 43 — the positions of the three placeholders themselves. After decryption they read “;admin=true;”.</p>
+<h4>Why this solution</h4>
+<ul>
+<li><b>Why a ciphertext bit maps to a plaintext bit.</b> In CTR, plaintext = ciphertext XOR keystream, byte by byte. Flipping a ciphertext bit flips the same bit of the same plaintext byte. No key is involved and no other byte depends on it.</li>
+<li><b>Nothing is damaged.</b> In CBC the edit went into the previous block and turned it into garbage. Here the edit goes into the very byte we want to change, and the visualization counts it: after three edits exactly 3 of the 86 plaintext bytes differ from the original. So CTR is not more resistant to bitflipping than CBC — it is easier to attack and leaves no trace.</li>
+<li><b>The same placeholders as in challenge 16, on purpose.</b> Since we know our own plaintext, we could send twelve arbitrary characters and XOR in the difference between them and “;admin=true;”. One-bit neighbours keep each edit a single XOR with 1 and make the two challenges directly comparable.</li>
+<li><b>Offsets come from the known layout.</b> The prefix is fixed and public. No block alignment is needed at all: CTR has no block structure visible to the attacker, only byte positions.</li>
+<li><b>Fixed key and nonce.</b> The key comes from a fixed-seed generator and the nonce is 0, so that all languages give the same trace. The attack would work the same with any nonce: it never needs the keystream.</li>
+<li><b>The lesson.</b> A stream cipher gives confidentiality only. Without a MAC over the ciphertext, whoever can modify it can rewrite any byte whose plaintext they know or can guess.</li>
+<li><b>The player applies the three edits one by one</b> and shows the bit that changes on both sides, next to the untouched neighbouring block.</li>
+</ul>

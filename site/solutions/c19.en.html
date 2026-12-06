@@ -1,0 +1,12 @@
+<h4>Approach</h4>
+<p>All 40 lines are encrypted with nonce 0, so they share one keystream. Take byte i of every line that is long enough: this “column” was XORed with a single keystream byte. Try all 256 values for that byte and keep the one whose result looks most like English, exactly as in challenge 3. Repeat for every column up to the longest line, then decrypt all lines with the guessed keystream.</p>
+<h4>Why this solution</h4>
+<ul>
+<li><b>Automated, not guessed by hand.</b> The statement suggests guessing letters and trigrams piece by piece, and admits that the approach is suboptimal. Hand guessing cannot be repeated identically in five languages or recorded as a trace, so the columns are scored automatically — which is already the idea of challenge 20, only without cutting the lines.</li>
+<li><b>The first column is scored differently.</b> XOR with 0x20 swaps upper and lower case, and the usual score ignores case, so a column made only of letters has two equally good keys. Lines start with a capital, so column 0 is scored with the frequencies of word-initial letters and prefers capitals. In the other columns spaces break the tie: a space XOR 0x20 is a non-printable byte and is penalised.</li>
+<li><b>The tail comes out wrong, and it is left wrong.</b> 33 of 38 columns are correct. The wrong ones are 31, 34, 35, 36 and 37, which only 6, 2, 2, 1 and 1 lines reach. Columns 0–30 have at least 11 samples each and are all right; columns 32 and 33 are right with 3 samples — by luck rather than by statistics.</li>
+<li><b>Why few samples fail.</b> With a single byte in a column the best-scoring answer is always “this byte is a space”, the most frequent character, whatever the truth is. Frequencies only mean something when there is enough text to count.</li>
+<li><b>The effect on the result.</b> 34 of 40 lines are recovered exactly; the six lines longer than 31 bytes each contain errors near the end. A human would fix them at a glance (“hir t” is obviously “his turn”) — that is the manual guessing the statement talks about, and it is deliberately not coded here.</li>
+<li><b>The true keystream is used only to mark the columns.</b> The solution computes it to label each guess right or wrong in the trace; the attack itself never sees it. The AES key comes from a fixed-seed generator so that every language gets the same trace.</li>
+<li><b>The lesson.</b> Reusing a nonce turns CTR into a repeating-key XOR. Challenge 20 draws the practical conclusion from the weak tail: cut every line to the shortest one.</li>
+</ul>

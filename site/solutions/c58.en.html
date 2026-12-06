@@ -1,0 +1,19 @@
+<h4>Approach</h4>
+<ol>
+<li>Implement the kangaroo. Both kangaroos jump by the same rule: from the element y, multiply by g to the power 2^(y mod k). The tame one starts at g^b, makes N jumps and remembers where it stopped and how far it went. The wild one starts at the target y and jumps until it lands on that same spot or has clearly gone past it.</li>
+<li>If the wild one reaches the spot, both stand on one element, and the unknown index is b + (tame distance) − (wild distance).</li>
+<li>Run it on the two sample targets of the statement, with indices below 2²⁰ and 2⁴⁰.</li>
+<li>Then attack Bob as in challenge 57. The small subgroups give x = n mod r. Write x = n + m·r and find the unknown m with the kangaroo: y·g<sup>−n</sup> = (g<sup>r</sup>)<sup>m</sup>, and m lies between 0 and (q − 1) / r.</li>
+</ol>
+<h4>Why this solution</h4>
+<ul>
+<li><b>Why the paths merge.</b> The length of a jump depends only on the element the kangaroo stands on. If the wild one ever lands on an element the tame one has visited, every later jump is the same for both, and the wild one walks into the spot where the tame one stopped. Only that one spot is remembered — no table.</li>
+<li><b>The square-root saving, in numbers.</b> For the 20-bit sample: 2,520 tame and 3,001 wild jumps, 5,521 in all, against an interval of 1,048,576. For the 40-bit sample: 2,796,202 + 3,856,871 = 6,653,073 jumps against about 1.1 trillion values — some 165,000 times fewer.</li>
+<li><b>How k and N are chosen.</b> k is the smallest value for which the mean jump, (2<sup>k</sup> − 1) / k, reaches half the square root of the interval: k = 13 for 2²⁰ and k = 24 for 2⁴⁰. The tame kangaroo makes N = 4 × the mean jump in steps, the constant the statement suggests. Larger jumps would cross the interval sooner but land on the tame trail less often.</li>
+<li><b>The method can miss, and the code allows for it.</b> If the wild kangaroo travels farther than the trap without hitting it, the run is repeated with k + 1, which changes all the jumps. It was not needed here: all three runs succeeded with the first k (13, 24 and 24). Nothing is random inside the kangaroo, so the same inputs always give the same run.</li>
+<li><b>Why not the alternatives.</b> Trying all 2⁴⁰ exponents is about 165,000 times more work. Baby-step giant-step also takes square-root time but needs a table of about a million group elements for 40 bits; the kangaroo keeps two numbers. Pollard's rho does not use the fact that the answer lies in a short interval.</li>
+<li><b>Bob: 89 bits for free, 40 bits by kangaroo.</b> This group's cofactor has only seven usable primes below 2¹⁶ (2, 12457, 14741, 18061, 31193, 33941, 63803). Their product r is an 89-bit number, found with 7 queries and 82,628 MAC checks. The secret is below q, a 128-bit number, so m is below (q − 1) / r = 747,808,038,369 — a 40-bit interval. The kangaroo found m in 2,796,202 + 2,901,746 jumps.</li>
+<li><b>Why the change of base.</b> Knowing x mod r leaves candidates spaced r apart, and the kangaroo needs a solid interval. Dividing y by g<sup>n</sup> and using g<sup>r</sup> as the base turns “every r-th exponent” into “every exponent m”, without changing the group.</li>
+<li><b>Cost and limits.</b> The Python run takes about 28 seconds, almost all of it in the two 40-bit kangaroo runs (about 12 million multiplications modulo a 512-bit prime). Bob is a local object and the randomness comes from a fixed-seed generator so that all five languages produce identical traces. The visualization shows a drawn scheme of the paths, not the real ones: the trace keeps only the jump counts.</li>
+<li><b>The lesson.</b> Partial knowledge of a secret exponent is not harmless: every known bit shortens the interval, and the remaining work is the square root of what is left. A receiver that checks the order of incoming public keys gives away nothing in the first place.</li>
+</ul>

@@ -1,0 +1,11 @@
+<h4>Approach</h4>
+<p>Write SHA-1 from the specification, check it against the standard test value for “abc”, and define the tag as SHA1(key ‖ message) with a 16-byte secret key. The receiver recomputes the tag and compares. Then run three checks: the genuine message with its tag is accepted; the same tag with a changed message (“100 coins” turned into “900 coins”) is rejected; the changed message with a tag computed without the key — plain SHA1(message) — is rejected too.</p>
+<h4>Why this solution</h4>
+<ul>
+<li><b>Why SHA-1 is written by hand.</b> The statement asks to find an implementation and forbids the built-in one, and for a reason: the next challenge has to start the hash from a state of our choosing, which a library function does not allow. So the shared hash module contains SHA-1 with two extra parameters — the starting registers and the number of bytes already hashed. They are not used here; challenge 29 uses them.</li>
+<li><b>The test value comes first.</b> A hash with a bug still produces 20 random-looking bytes, and a MAC built on it would pass all three checks. Only comparing with a known value (“abc” → a9993e36…d89d) shows that this is SHA-1 and not something else. It is one value; longer, multi-block inputs are exercised indirectly by the later challenges.</li>
+<li><b>What the three checks show.</b> A changed message does not match the old tag, and an outsider's obvious attempt — hashing the message without the key — does not match either. That is what the statement asks to verify.</li>
+<li><b>What they do not show.</b> Two failed forgeries are not a proof that no forgery exists. This scheme, secret-prefix MAC, is in fact broken: challenge 29 produces a valid tag for an extended message without the key. This challenge builds the target; the next one knocks it down.</li>
+<li><b>The comparison is an ordinary “==”.</b> That is fine for this exercise and is exactly the habit challenges 31 and 32 attack.</li>
+<li><b>Why not a different construction right away.</b> HMAC, which wraps the hash twice, is the standard answer and appears in challenge 31. Here the task is the naive scheme itself.</li>
+</ul>

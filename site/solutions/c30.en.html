@@ -1,0 +1,11 @@
+<h4>Approach</h4>
+<p>The attack of challenge 29 with the hash replaced. Cut the 16-byte MD4 tag into four 32-bit registers, guess the key length, build the glue padding for that guess, continue MD4 from the registers over “;admin=true”, and offer the result to the server; repeat for key lengths from 0 to 32 until it accepts.</p>
+<h4>Why this solution</h4>
+<ul>
+<li><b>Same construction, same weakness.</b> MD4 is built like SHA-1: 64-byte blocks, a small state carried from block to block, and that state printed as the result. The design is called the Merkle–Damgård construction. Length extension is a property of this construction, not of one particular hash, and this challenge is here to show it.</li>
+<li><b>What actually differs.</b> Four registers instead of five, so the tag is 16 bytes. And MD4 is little-endian: both the registers in the tag and the 64-bit length in the padding are written least significant byte first, the opposite of SHA-1. Getting one of the two byte orders wrong is the usual mistake; the padding function is shared between the two hashes and takes the byte order as a parameter.</li>
+<li><b>MD4 is hand-written and checked.</b> It follows the specification (RFC 1320) and, like SHA-1, accepts starting registers and the number of bytes already hashed. The trace includes the standard test value: “abc” → a448017a…729d.</li>
+<li><b>The numbers of this run.</b> The key turned out to be 21 bytes long, found on the 22nd attempt. The glue padding is 30 bytes, and the forged message is 77 + 30 + 11 = 118 bytes. As in challenge 29, the forged tag is the same on every attempt, because key ‖ message ‖ glue is 128 bytes for every length tried.</li>
+<li><b>The same limits.</b> Key lengths above 32 are not tried; the forgery can only append and carries the padding bytes in its middle.</li>
+<li><b>The lesson.</b> Replacing one such hash with another fixes nothing. MD4 is also long broken as a hash in other ways, but this attack does not use any of that — it would work just as well against a hash with no known flaws, as long as its output is its state.</li>
+</ul>

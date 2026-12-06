@@ -1,0 +1,17 @@
+<h4>Approach</h4>
+<ol>
+<li><b>Before the event.</b> Pick 32 random hash states, the leaves. Pair them up and for each pair find two blocks that take both states to one common state; that leaves 16 states. Repeat until one state, the root, remains: 31 collisions on five levels.</li>
+<li>Fix the total length of the future message — 10 blocks: 4 for the text, 1 for glue, 5 for the way down the funnel — hash the root with the final length block and publish the result as the “prediction”.</li>
+<li><b>After the event.</b> Write the real result, pad it with spaces to 4 blocks and hash it. Try glue blocks until one leads into any of the 32 leaves.</li>
+<li>From that leaf, append the five blocks stored along the path to the root. The message now hashes to the published value.</li>
+</ol>
+<h4>Why this solution</h4>
+<ul>
+<li><b>Why it works.</b> A published hash is supposed to pin down one document. But the funnel turns one target into 32: every leaf leads to the root by a known sequence of blocks. Whatever is written later, its hash state only has to be steered into some leaf, and hitting one of 32 states takes 32 times fewer tries than hitting one — about 2¹¹ = 2,048 instead of 2¹⁶ = 65,536 for this 16-bit toy hash.</li>
+<li><b>The trade between early and late work.</b> A funnel twice as wide costs twice as much to build and halves the work after the event. Building this one took 12,287 compression calls; the glue block then took 156 tries, well below the 2,048 expected — this run was lucky.</li>
+<li><b>Why the length must be fixed in advance.</b> The final block of the hash contains the message length, and the commitment includes that block. So the number of blocks is decided when the funnel is built, before the text exists. The text is padded with spaces to fill its four blocks; a longer text would not fit, and room for more has to be reserved beforehand.</li>
+<li><b>Why not the long-message attack of challenge 53.</b> It would also produce a second message for a given hash, but only an enormously long one, and nobody trusts a “prediction” of that size. Here the suspicious part is six blocks: the glue block and five funnel blocks at the end of an otherwise readable text.</li>
+<li><b>What the forgery looks like.</b> The 55 characters of the result are followed by spaces and then 96 bytes of binary data. A real attacker would have to explain that tail; the scheme is broken as proof, not invisible.</li>
+<li><b>What is simulated.</b> There is no waiting: “before” and “after” are two parts of one function, and the result is a constant in the source. The order of the computation is honest all the same — the commitment is computed before the text is used anywhere.</li>
+<li><b>Why a toy hash.</b> The state is 16 bits, built from AES, so each of the 31 collisions costs a few hundred tries. For a real hash the logic is identical and only the cost changes: the attack remains far more expensive than finding one collision, but far cheaper than the full search for a message matching a given hash that the scheme relies on.</li>
+</ul>

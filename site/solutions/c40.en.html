@@ -1,0 +1,17 @@
+<h4>Approach</h4>
+<ol>
+<li>Encrypt one message with e = 3 under three different public keys and keep only what an eavesdropper would see: three pairs (n, c).</li>
+<li>Combine the three ciphertexts with the Chinese Remainder Theorem into a single number modulo N = n₀·n₁·n₂.</li>
+<li>Take the ordinary integer cube root of that number and read its bytes as text.</li>
+</ol>
+<h4>Why this solution</h4>
+<ul>
+<li><b>Why the CRT result is m³ itself.</b> Each ciphertext is the remainder of the same number m³ modulo a different n. The theorem says such remainders fix one number below the product N. The message is smaller than every n, so m³ is smaller than N — and the number recovered is m³ with no reduction left in it. In this run m³ has 884 bits and N has 1532.</li>
+<li><b>Why three ciphertexts and not one.</b> A single modulus has 511 bits, less than m³, so each ciphertext on its own really is a reduced value and its cube root means nothing. Three moduli together are just large enough to hold a cube. (A message short enough that m³ fits under one n needs no CRT at all: the cube root of one ciphertext reveals it.)</li>
+<li><b>The sum is reduced modulo N.</b> The statement's last line says to leave off the final modulus. Taken literally that does not work: the raw sum of the three terms is far larger than m³ and is not a cube. The code reduces the sum modulo N and nothing further — in particular not modulo any single n.</li>
+<li><b>An integer cube root, not a floating-point one.</b> A float holds about 53 bits of an 884-bit number. The root is found by binary search on whole numbers, and the code checks that root³ equals the CRT result exactly; the trace records that it does.</li>
+<li><b>No private key is touched.</b> The three keys are generated in full, but the attack reads only n and c. It reuses the hand-written invmod from challenge 39 for the CRT coefficients.</li>
+<li><b>Limits of the demonstration.</b> The moduli are 511 bits (two 256-bit primes each), far too small for real use, and come from a fixed-seed generator so that all five languages produce identical traces. The attack itself does not depend on the size: it works the same way for 2048-bit keys.</li>
+<li><b>The lesson.</b> The flaw is the missing padding, not RSA or the CRT. Randomised padding makes the three plaintexts different numbers, and the three remainders no longer belong to one cube. A larger e only raises the number of recipients the attacker needs.</li>
+<li><b>The player has four steps:</b> the captured pairs, the CRT combination, the cube root, the text.</li>
+</ul>

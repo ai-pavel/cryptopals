@@ -8,7 +8,7 @@ in the language you pick.
 Every solution prints a JSON trace when it runs. The site renders the visualization from that
 trace, so one visualization serves all five languages.
 
-**Progress:** sets 1–2 (challenges 1–16) of 8 sets. Set 2 visualizations include a step player.
+**Progress:** 59 of 66 challenges — sets 1–6 in full, set 7 without challenge 56, and challenges 57, 58, 59 and 61 of set 8. Most visualizations from set 2 onwards include a step player.
 
 ## Run it
 

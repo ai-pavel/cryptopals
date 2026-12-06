@@ -102,3 +102,44 @@ class Rng:
 
     def bytes(self, n: int) -> bytes:
         return bytes((self.u32() >> 16) & 0xFF for _ in range(n))
+
+
+# How often each letter starts an English word, in per mille. Used for the first column of a text.
+FIRST_FREQ = {
+    "t": 160, "a": 117, "o": 76, "i": 73, "s": 67, "w": 55, "c": 52, "b": 44, "p": 43, "h": 42,
+    "f": 40, "m": 38, "d": 32, "r": 28, "e": 28, "l": 24, "n": 23, "g": 16, "u": 12, "k": 9,
+    "v": 8, "y": 8, "j": 5, "q": 2, "x": 1, "z": 1,
+}
+
+
+def score_first(data: bytes) -> int:
+    """Score for bytes that each start a line: capital letters, weighted by word-initial frequency.
+
+    XORing with 0x20 swaps the case of every letter, so a column made only of letters has two
+    equally good keys under score(). Expecting capitals at the start of a line breaks the tie.
+    """
+    total = 0
+    for b in data:
+        if 65 <= b <= 90:
+            total += FIRST_FREQ[chr(b + 32)]
+        elif 97 <= b <= 122:
+            total += FIRST_FREQ[chr(b)] // 2
+        else:
+            total += BYTE_SCORE[b]
+    return total
+
+
+def best_column_key(column: bytes, first: bool) -> int:
+    """Best keystream byte for one column of same-keystream ciphertexts. Ties go to the smaller key."""
+    rate = score_first if first else score
+    best_key, best_score = 0, rate(column)
+    for key in range(1, 256):
+        s = rate(xor_single(column, key))
+        if s > best_score:
+            best_key, best_score = key, s
+    return best_key
+
+
+def read_base64_lines(path: str) -> list[bytes]:
+    import base64
+    return [base64.b64decode(line) for line in read_lines(path)]

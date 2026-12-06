@@ -1,0 +1,12 @@
+<h4>Approach</h4>
+<p>The 60 lines are encrypted with the same nonce, hence the same keystream. Cut every ciphertext to the length of the shortest one, 53 bytes. Each of the 53 columns now holds one byte from each of the 60 lines, all XORed with the same keystream byte. Break every column as a single-byte XOR cipher and decrypt.</p>
+<h4>Why this solution</h4>
+<ul>
+<li><b>Truncation trades coverage for certainty.</b> In challenge 19 the last columns had one or two samples and were guessed wrong. Here every column has 60, and all 53 keystream bytes are correct.</li>
+<li><b>What is given up.</b> Everything past byte 53 stays encrypted; the longest line is 118 bytes, so 65 of its bytes are never read. One could continue to the right with the lines that are long enough, as in challenge 19, but accuracy would fall off as the lines run out.</li>
+<li><b>No key-length search.</b> The statement says to treat the concatenated ciphertexts as repeating-key XOR. In challenge 6 half of the work was finding the key length; here it is known — 53 — so the solution skips the concatenation and goes straight to the columns. The result is the same.</li>
+<li><b>The first column again gets its own scoring.</b> As in challenge 19, capital letters and word-initial frequencies decide between the two keys that differ by 0x20.</li>
+<li><b>The same function as in challenge 19.</b> Both challenges call one shared routine for choosing a column's byte; the only difference is the truncation. That makes the comparison fair: 33 of 38 columns there, 53 of 53 here.</li>
+<li><b>The true keystream is only for scoring the result,</b> and the AES key comes from a fixed-seed generator so that all five languages produce the same trace.</li>
+<li><b>The lesson.</b> A nonce must never repeat under the same key. With a fixed nonce CTR is no stronger than the repeating-key XOR of challenge 6.</li>
+</ul>

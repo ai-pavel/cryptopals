@@ -1,0 +1,13 @@
+<h4>Approach</h4>
+<p>This time the attacker changes only g, while the group is being negotiated, and afterwards just listens. Three values are tried: g = 1, g = p and g = p − 1. With each of them the public values and the shared secret can take only one or two values, so the attacker names s from what passes over the wire, derives the key and decrypts the message.</p>
+<h4>Why this solution</h4>
+<ul>
+<li><b>g = 1.</b> One to any power is one. A = B = 1 and s = 1.</li>
+<li><b>g = p.</b> Every power of p is 0 modulo p. A = B = 0 and s = 0 — the same collapse as in challenge 34, reached through a different parameter.</li>
+<li><b>g = p − 1.</b> p − 1 is −1 modulo p, so each public value is 1 for an even secret and p − 1 for an odd one. The shared secret is (−1) to the power a·b: it is p − 1 only when both secrets are odd, that is, when both A and B equal p − 1; otherwise it is 1. The attacker reads this off the public values.</li>
+<li><b>What this run shows and what it does not.</b> All three cases succeed: the guessed s equals the s of both sides and the message decrypts (answer 3/3). For g = p − 1 both public values happened to be 1 in this run, so s = 1; the branch s = p − 1 exists in the code but this trace does not exercise it.</li>
+<li><b>A simplification.</b> The code does not replay the negotiation messages with the ACK; it hands the bad g to both parties directly, which is the state they are in after the attacker rewrites the negotiation. The parties are objects in one program and the “random” secrets come from a fixed-seed generator, so that all five languages produce identical traces.</li>
+<li><b>Why not just repeat challenge 34.</b> Replacing A and B requires the attacker to rewrite the key exchange itself. Here the tampering happens earlier, in a step that looks like harmless configuration, and the public values that follow are genuine.</li>
+<li><b>The defence.</b> Do not negotiate the group at all — use a fixed, well-known one — and reject a g or a public value outside the range 2 … p − 2. The statement's own remark applies: an attacker who can change g can usually do worse.</li>
+<li><b>The visualization is static:</b> three cards side by side and a four-row table for the g = p − 1 case with this run marked.</li>
+</ul>

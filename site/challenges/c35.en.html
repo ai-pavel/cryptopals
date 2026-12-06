@@ -1,0 +1,33 @@
+A-&gt;B
+  Send "p", "g"
+  B-&gt;A
+  Send ACK
+  A-&gt;B
+  Send "A"
+  B-&gt;A
+  Send "B"
+  A-&gt;B
+  Send AES-CBC(SHA1(s)[0:16], iv=random(16), msg) + iv
+  B-&gt;A
+  Send AES-CBC(SHA1(s)[0:16], iv=random(16), A's msg) + iv
+
+<p>
+  Do the MITM attack again, but play with "g". What happens with:
+</p>
+<pre>    g = 1
+    g = p
+    g = p - 1</pre>
+<p>
+  Write attacks for each.
+</p>
+<aside class="note">
+  
+    <h4>When does this ever happen?</h4>
+  
+  
+    Honestly, not that often in real-world systems. If you can mess with "g", chances are
+    you can mess with something worse. Most systems pre-agree on a static DH group. But
+    the same construction exists in Elliptic Curve Diffie-Hellman, and this becomes more
+    relevant there.
+  
+</aside>

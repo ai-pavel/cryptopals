@@ -1,0 +1,17 @@
+<h4>Approach</h4>
+<ol>
+<li>The target is a message of 256 random blocks under a toy hash with a 16-bit state. Build an expandable message: eight pairs in a row, each pair a one-block variant and a variant of 2ⁱ + 1 blocks (i = 7 … 0) that lead to the same state.</li>
+<li>Hash the original and record its state after every block, together with the block count.</li>
+<li>From the end state of the expandable message, try single “bridge” blocks until one lands in a recorded state. Here block #28 did, on the 29th try, in the state after 181 blocks.</li>
+<li>Choose short or long in each pair so that the prefix is exactly 180 blocks, add the bridge, then append the original's blocks from 181 on.</li>
+</ol>
+<h4>Why this solution</h4>
+<ul>
+<li><b>Why a long message is a weak target.</b> Finding a second message for a given hash should take about 2¹⁶ = 65,536 tries for a 16-bit hash. But a 256-block message passes through 256 intermediate states, and reaching any of them is enough: after that the rest of the original can be copied. With about 250 targets instead of one, a hit is expected after a few hundred tries.</li>
+<li><b>Why that alone fails.</b> The final block of the hash contains the message length. A forgery that jumps into the middle of the original with a short beginning has a different length and therefore a different hash. The beginning must have exactly as many blocks as the part of the original it replaces — and that number is not known until the bridge is found.</li>
+<li><b>Why the expandable message solves it.</b> Each pair offers a choice between 1 block and 2ⁱ + 1 blocks with no effect on the state. The extras 128, 64, …, 1 are the binary digits of a number, so any length from 8 to 263 blocks is available afterwards. For 180 blocks the extra is 172 = 128 + 32 + 8 + 4: pairs 1, 3, 5 and 6 are taken long.</li>
+<li><b>Why the long variants are cheap.</b> The 2ⁱ filler blocks are hashed once; only the last block of the long variant is varied, against the single block of the short one. A pair costs about as much as an ordinary collision — 117 to 516 tries here, 2,192 for all eight.</li>
+<li><b>The measured cost.</b> 5,439 compression calls for the whole run, including hashing the original and checking the forgery, against about 65,536 for brute force. The bridge was lucky: 29 tries where about 260 would be typical.</li>
+<li><b>States too close to the start are excluded.</b> The prefix cannot be shorter than 8 blocks, so only states after more than 8 blocks are recorded as targets.</li>
+<li><b>Limits.</b> The forgery is not a meaningful text: its first 181 blocks are filler, counters and one bridge; only the last 75 blocks are the original's. And the saving grows with the length of the target: for a real hash the attack pays off only for absurdly long messages. The toy hash changes the cost, not the logic.</li>
+</ul>

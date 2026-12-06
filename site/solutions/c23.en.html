@@ -1,0 +1,12 @@
+<h4>Approach</h4>
+<p>Watch 624 outputs of the generator. Undo the tempering on each of them to get the 624 state words they were made from. Put those words into a new generator. From then on the copy and the original are in the same state and produce the same numbers: the next 1000 outputs all match.</p>
+<h4>Why this solution</h4>
+<ul>
+<li><b>Tempering hides nothing.</b> Each of its four steps XORs a number with a shifted copy of itself, sometimes through a mask. Part of the bits always passes through unchanged, and those bits are enough to work out the rest. No information is lost, so nothing protects the state.</li>
+<li><b>How each step is undone.</b> For the shifts by 18 and by 15 applying the same operation once more restores the value: the bits that were mixed in are themselves unchanged by the step. For the shifts by 7 and by 11 the bits come back in portions — every round restores another 7 (or 11) — so the code repeats the operation 4 and 2 times.</li>
+<li><b>Proved by prediction, not by comparing states.</b> The solution never looks inside the victim generator. It asks both generators for 1000 more numbers and counts the matches: 1000 of 1000.</li>
+<li><b>Why 624.</b> That is the size of the state: each output reveals exactly one word of it. The run observes the generator from its very first output; the method itself does not depend on that — any 624 outputs in a row describe the state — but the trace does not demonstrate it.</li>
+<li><b>The answer to the statement's question.</b> If every output went through a cryptographic hash, it could not be turned back into a state word, and this attack would stop working. Being hard to run backwards is exactly what separates a cryptographically secure generator from an ordinary one.</li>
+<li><b>The victim's seed comes from a fixed-seed generator,</b> so the trace is the same in every language; the attack never sees that seed.</li>
+<li><b>The player shows the untempering of the first 8 of the 624 outputs</b> and then the first 8 predictions next to the real values.</li>
+</ul>

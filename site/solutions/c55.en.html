@@ -1,0 +1,17 @@
+<h4>Approach</h4>
+<ol>
+<li>Take a pseudo-random 64-byte block M, seen as sixteen 32-bit words.</li>
+<li>Walk through the first round of MD4. After each of its sixteen steps, set the bits of the step's result to what Wang's conditions require and recompute the message word that produces exactly that result.</li>
+<li>Check the five conditions on a5, the first step of the second round. Where one fails, flip the matching bit of a1 and recompute the words m0…m4 so that the next four values of the first round stay as they were.</li>
+<li>Make M′ from M by adding 2³¹ to word 1, 2³¹ − 2²⁸ to word 2 and subtracting 2¹⁶ from word 12. Hash both; if the hashes differ, take the next block.</li>
+</ol>
+<h4>Why this solution</h4>
+<ul>
+<li><b>Why a collision is possible at all.</b> Wang's team found three small differences between message words that, as they pass through the steps of MD4, cancel one another, so that both blocks end in the same state. The cancellation happens only if certain bits of the intermediate values are 0, 1 or equal to a neighbouring value's bit — the conditions. They are derived in the paper; the solution takes them as a table.</li>
+<li><b>Why first-round conditions are free.</b> In the first round each step mixes in one message word that has not been used before. So the result of a step can be set to anything: choose the result, then solve the step's formula for the word. All 95 first-round conditions are enforced this way; in the block that finally collided, 53 of them were wrong at first and were corrected.</li>
+<li><b>Why the second round is harder.</b> There the words are used a second time, so changing a word to fix a second-round bit disturbs the first round. For a5 there is a clean way out: flipping one bit of a1 changes m0 by a known amount, which flips the wanted bit of a5, and m1…m4 are recomputed to absorb the change. The solution does this for the five conditions on a5 and stops there.</li>
+<li><b>What is left to chance, and what it costs.</b> None of the later second-round and third-round conditions is forced; they hold by chance for about one block in 2²² — some four million. A test run of 2²³ trials gave 2 collisions, which agrees. The statement speaks of 2⁸ or less: that needs the further, more intricate corrections of the paper, which this solution does not implement.</li>
+<li><b>Why this run takes only 3,001 trials.</b> The trial blocks are generated from a counter, and the counter does not start at zero. Its starting value, BASE = 2,792,404, was found beforehand by a long search and written into the code, so that a collision lies 3,001 trials away and all five language versions finish in a fraction of a second. This is a shortcut for the demonstration, not part of the attack: started from an arbitrary point, the same code would need about four million trials.</li>
+<li><b>The check is independent of the theory.</b> The search does not trust the conditions: it runs MD4's compression on both blocks and compares the results. The final answer is confirmed by hashing both full messages with the same MD4 as in challenge 30: both give 05dd652b…b5c2.</li>
+<li><b>What the collision is.</b> Two 64-byte blocks of random-looking data that differ in three words. It is a collision, not a forgery of a chosen text — but it is enough to show that MD4's 128 bits do not give the 2⁶⁴ work they promise.</li>
+</ul>

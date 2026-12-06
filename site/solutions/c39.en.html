@@ -1,0 +1,17 @@
+<h4>Approach</h4>
+<ol>
+<li>Write extended Euclid and, on top of it, invmod; check it on the statement's example invmod(17, 3120) = 2753.</li>
+<li>Build a toy key from two table primes, p = 71 and q = 89, with e = 3, and encrypt and decrypt the number 42.</li>
+<li>Generate two 256-bit primes, build a key the same way, turn a string into a number, encrypt it with c = m³ mod n and decrypt it with m = cᵈ mod n.</li>
+</ol>
+<h4>Why this solution</h4>
+<ul>
+<li><b>invmod is written by hand because the challenge asks for it.</b> Python could answer with pow(a, −1, m) in one call, but the statement singles this routine out as the one worth getting right. The version here is the iterative extended Euclid: no recursion, so it has the same shape in all five languages. Its result is reduced into the range 0 … m − 1, since the raw coefficient can be negative (−367 in the example, which is 2753 modulo 3120).</li>
+<li><b>Why every prime is 2 modulo 3.</b> d exists only if e = 3 has no common factor with (p − 1)(q − 1). A prime that leaves remainder 1 when divided by 3 makes p − 1 divisible by 3, and there is no inverse. So the generator skips such primes; the toy primes 71 and 89 satisfy the same condition.</li>
+<li><b>How primes are found.</b> Take 256 random bits, force the top bit (so the size is exact) and the bottom bit (so the number is odd), then step by 2 until the number is 2 modulo 3 and passes a Miller–Rabin test. The statement suggests borrowing prime generation from a library; writing it keeps the five languages free of dependencies and in agreement.</li>
+<li><b>Miller–Rabin with twelve fixed bases.</b> The test uses the primes 2 to 37 as bases instead of random ones, so every language gives the same verdict on the same number. For numbers we generate ourselves this is sound in practice; a library that must judge numbers supplied by a stranger uses random bases, because composites can be constructed to fool a known fixed set.</li>
+<li><b>The key is far too small for real use.</b> Two 256-bit primes give a modulus of 511 bits in this run. Numbers of that size were first factored in 1999; current practice is 2048 bits or more. The size was chosen so that all five languages finish quickly.</li>
+<li><b>This is textbook RSA.</b> The message is turned into a number by reading its bytes as one big integer, with no padding. Encryption is then deterministic and has exploitable structure — challenge 40 and Set 6 take it apart. And e = 3 is the statement's choice; deployed systems almost always use 65537.</li>
+<li><b>What is not random here.</b> The primes come from a fixed-seed generator so that the traces of all languages coincide. Real key generation needs a cryptographically secure source.</li>
+<li><b>The player walks through the six rows of extended Euclid</b> for invmod(17, 3120); the toy key and the large key are shown below it.</li>
+</ul>

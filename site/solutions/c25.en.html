@@ -1,0 +1,11 @@
+<h4>Approach</h4>
+<p>Call the edit function once: ask it to overwrite the whole message, from offset 0, with zero bytes. It encrypts the zeros with the same keystream as the original and returns the result — and zero XOR keystream is the keystream. XOR that with the ciphertext we already hold and the original plaintext comes out.</p>
+<h4>Why this solution</h4>
+<ul>
+<li><b>Why it works.</b> In CTR the keystream is fixed by the key, the nonce and the position. An edit “in place” keeps all three, so the new text is encrypted with exactly the bytes that hid the old text. Any text we choose and get back encrypted reveals those bytes.</li>
+<li><b>Zeros, because then there is nothing left to compute.</b> Any known text would do: the returned ciphertext XOR our text is the keystream. With zeros the answer already is the keystream, which also makes the picture the simplest possible.</li>
+<li><b>One call instead of many.</b> The API accepts any offset and any length, so all 2876 bytes are taken in a single request. If it limited an edit to one byte, the same idea would need 2876 requests — still nothing like a search.</li>
+<li><b>The key is never recovered.</b> We get the keystream for this key and this nonce, which is enough to read this message and to forge any other text of the same length. The AES key itself stays unknown, and the attack does not need it.</li>
+<li><b>What is simplified here.</b> The edit function is a local function that holds the key, not a network API. It decrypts and re-encrypts the whole message instead of generating only the keystream bytes it needs — the “seek” is not really implemented; the result is byte-for-byte the same, only slower. The key comes from a fixed-seed generator so that every language produces the same trace.</li>
+<li><b>The lesson.</b> “Seekable” CTR is fine for reading. Rewriting data under the same key and nonce is nonce reuse: the old and the new ciphertext share a keystream. An encrypted disk built this way would leak the XOR of every old and new version of a sector to anyone who sees both.</li>
+</ul>

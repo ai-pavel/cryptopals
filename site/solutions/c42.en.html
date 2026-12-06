@@ -1,0 +1,17 @@
+<h4>Approach</h4>
+<ol>
+<li>Write two verifiers. The sloppy one cubes the signature, reads 00 01, skips the FF bytes, expects 00, the ASN.1 tag and the hash — and stops. The strict one builds the whole correct 128-byte block and compares all of it.</li>
+<li>Build the start of a block for “hi mom”: 00 01 FF 00, the 15-byte ASN.1 tag for SHA-1, the 20-byte hash — 39 bytes. Fill the remaining 89 bytes with zeros.</li>
+<li>Take the integer cube root of that number and add one. That number is the forged signature.</li>
+<li>Check it against both verifiers, and check a genuine signature against the strict one.</li>
+</ol>
+<h4>Why this solution</h4>
+<ul>
+<li><b>Why no key is needed.</b> A real signature is a cube root modulo n, which only the owner of the private key can compute. But the forged number is so small (337 bits) that its cube (1009 bits) stays below the 1024-bit modulus. The reduction modulo n then does nothing, and an ordinary cube root — school arithmetic on whole numbers — is enough. The trace records that the cube does not wrap.</li>
+<li><b>Why the root is rounded up.</b> The block with zeros is almost never an exact cube. The root rounded down gives a cube slightly <i>below</i> the target, which borrows from the hash and spoils it. The next integer gives a cube slightly <i>above</i>: the excess is under 2⁶⁷⁵, while the 89 spare bytes hold 712 bits, so it lands entirely in the area nobody checks. In this run the first four of those bytes even stay zero.</li>
+<li><b>Why one FF byte.</b> The fewer filler bytes, the more room for garbage and the more slack for the cube root. The sloppy verifier here insists on at least one FF, so the forgery has exactly one; a correct block for this key size has 90.</li>
+<li><b>The cube-root route, not the pencil-and-paper one.</b> The statement offers two ways. Hal Finney's write-up constructs the root algebraically; a binary-search integer cube root is a dozen lines, was already written for challenge 40, and is easier to trust.</li>
+<li><b>The strict verifier compares, it does not parse.</b> It rebuilds the one block that is valid for this message and key size and tests for equality. There is nothing to skip and nothing left over. It rejects the forgery and accepts the genuine signature, so the fix is shown, not just the hole.</li>
+<li><b>Limits.</b> The attack needs both conditions at once: e = 3 and a verifier that ignores trailing bytes. With e = 65537 the 65537th power of any useful number wraps the modulus many times over. The sloppy verifier is our own model of the historical bug, not real library code. The key (two 512-bit primes from a fixed-seed generator) matters only for the genuine signature.</li>
+<li><b>The page shows</b> a correct block and the block the forgery cubes to, split into labelled parts, and the three verdicts. The cube is recomputed in your browser.</li>
+</ul>

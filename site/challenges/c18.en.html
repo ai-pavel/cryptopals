@@ -1,0 +1,58 @@
+<p>The string:</p>
+<pre>L77na/nrFsKvynd6HzOoG7GHTLXsTVu9qvY/2syLXzhPweyyMTJULu/6/kXX0KSvoOLSFQ==</pre>
+<p>
+  ... decrypts to something approximating English in CTR mode, which is an
+  AES block cipher mode that turns AES into a stream cipher, with the
+  following parameters:
+</p>
+<pre>      key=YELLOW SUBMARINE
+      nonce=0
+      format=64 bit unsigned little endian nonce,
+             64 bit little endian block count (byte count / 16)</pre>
+<p>CTR mode is very simple.</p>
+<p>
+  Instead of encrypting the plaintext, CTR mode encrypts a running
+  counter, producing a 16 byte block of keystream, which is XOR'd
+  against the plaintext.
+</p>
+<p>
+  For instance, for the first 16 bytes of a message with these
+  parameters:
+</p>
+<pre>keystream = AES("YELLOW SUBMARINE",
+                "\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00")</pre>
+<p>
+  ... for the next 16 bytes:
+</p>
+<pre>keystream = AES("YELLOW SUBMARINE",
+                "\x00\x00\x00\x00\x00\x00\x00\x00\x01\x00\x00\x00\x00\x00\x00\x00")</pre>
+<p>
+  ... and then:
+</p>
+<pre>keystream = AES("YELLOW SUBMARINE",
+                "\x00\x00\x00\x00\x00\x00\x00\x00\x02\x00\x00\x00\x00\x00\x00\x00")</pre>
+<p>
+  CTR mode does not require padding; when you run out of plaintext, you
+  just stop XOR'ing keystream and stop generating keystream.
+</p>
+<p>
+  Decryption is identical to encryption. Generate the same keystream,
+  XOR, and recover the plaintext.
+</p>
+<p>
+  Decrypt the string at the top of this function, then use your CTR
+  function to encrypt and decrypt other things.
+</p>
+<aside class="note">
+  
+    <h4>This is the only block cipher mode that matters in good code.</h4>
+  
+  
+    <p>
+      Most modern cryptography relies on CTR mode to adapt block ciphers into stream ciphers,
+      because most of what we want to encrypt is better described as a stream than as a sequence
+      of blocks. Daniel Bernstein once quipped to Phil Rogaway that good cryptosystems don't need the
+      "decrypt" transforms. Constructions like CTR are what he was talking about.
+    </p>
+  
+</aside>

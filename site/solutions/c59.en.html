@@ -1,0 +1,20 @@
+<h4>Approach</h4>
+<ol>
+<li>Write the curve arithmetic: point addition, doubling, multiplication of a point by a number. Check it: the base point times its order gives the point at infinity, and an ordinary ECDH handshake gives both sides the same point.</li>
+<li>Alice answers any point she is sent: she multiplies it by her secret and returns a MAC keyed by the result. She does not check that the point is on her curve.</li>
+<li>Take the three curves from the statement that differ from Alice's only in b. For every small prime r that divides the number of points of such a curve, make a point of order r: a random point of that curve times (number of points) / r.</li>
+<li>Send it to Alice and try 0·h, 1·h, 2·h… until the MAC matches: that gives the secret modulo r. When the product of the r exceeds the order of the base point, combine the remainders with the Chinese Remainder Theorem.</li>
+</ol>
+<h4>Why this solution</h4>
+<ul>
+<li><b>Why Alice computes on the wrong curve.</b> The formulas for adding and doubling points use the coefficient a and the coordinates, but never b. A pair (x, y) fits exactly one b, so by sending a point of another curve Eve silently switches the curve Alice works on. Alice's own curve has 8 × (a large prime) points and offers almost nothing to a subgroup attack; the three other curves have many small factors in their point counts.</li>
+<li><b>What was sent.</b> 17 points: eight from the curve with b = 210, five from b = 504, four from b = 727. The trace records for each that it is not on Alice's curve and is on the weak one. The 17 orders multiply to a 135-bit number, more than the 125-bit order n of the base point, so the secret is determined. Finding the 17 remainders took 64,619 MAC checks.</li>
+<li><b>Which factors are used.</b> Primes below 2¹⁶ that divide a curve's point count exactly once; a prime already used on an earlier curve is skipped (11 on the second curve, 7 and 23 on the third), and the loop stops once the product exceeds n, which leaves 13327 and 13799 unused.</li>
+<li><b>Why r = 2 is skipped.</b> A point of order 2 has y = 0, and that is the one place where the doubling formula would have to divide by 2y = 0. The attack leaves this special case out; it costs one bit, and there are bits to spare.</li>
+<li><b>The MAC key is the whole point, “x,y”.</b> A real ECDH usually keeps only the x coordinate. Then k·h and −k·h give the same key, and each remainder would be known only up to sign — up to 2¹⁷ sign combinations to sort out here. Keying the MAC with both coordinates removes the ambiguity. This is a choice that makes the attacker's life easier; the harder x-only variant is the subject of challenge 60.</li>
+<li><b>The point counts come from the statement.</b> Counting the points of a curve needs Schoof's algorithm or a computer algebra system; the statement gives the three numbers and the code uses them as constants. A wrong constant would show up at once: the “point of order r” would not have order r, and the final answer would not match.</li>
+<li><b>Random points need a square root.</b> A point is found by picking x and solving y² = x³ + a·x + b modulo p, which is done with the Tonelli–Shanks algorithm, written by hand. About half of all x have no y; those are simply retried.</li>
+<li><b>A detail of this run.</b> Three remainders are 0 (for r = 3, 5 and 37): Alice's secret happens to be divisible by these numbers. Her result in those cases is the point at infinity, and the very first candidate matches.</li>
+<li><b>What is simulated.</b> Alice is a function in the same process, and all random values come from a fixed-seed generator so that all five languages produce identical traces. The final comparison with her real secret is a check by the test, not part of the attack.</li>
+<li><b>The fix.</b> Before using a received point, check that it satisfies the curve equation — one line of code (the function exists here as on_curve; Alice just does not call it).</li>
+</ul>

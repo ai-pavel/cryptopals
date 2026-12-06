@@ -1,0 +1,17 @@
+<h4>Approach</h4>
+<ol>
+<li><b>The cipher.</b> The keystream is the output of MT19937: every 32-bit number gives four bytes, least significant first. Encryption and decryption are the same XOR with that keystream.</li>
+<li><b>Recovering the seed.</b> The last 14 bytes of the plaintext are known to be “A”. XOR them with the end of the ciphertext to get the end of the keystream. Then try each of the 65,536 seeds: generate a keystream of the message's length and compare its last 14 bytes.</li>
+<li><b>The token.</b> A “password reset token” is 16 keystream bytes from a generator seeded with the time. To recognise one, walk back from the current second, up to an hour, and compare each candidate's first 16 bytes with the token.</li>
+</ol>
+<h4>Why this solution</h4>
+<ul>
+<li><b>Sixteen bits is not a key.</b> There are only 65,536 possible keystreams, so brute force always succeeds. Here the seed 17696 is found after 17,697 candidates, 27% of the space.</li>
+<li><b>Known text at the end is as good as at the start.</b> The 9 random bytes of the prefix stay unknown and their number does not have to be guessed: the message is 23 bytes long and the known part is its last 14.</li>
+<li><b>Brute force rather than cloning.</b> The state recovery of challenge 23 needs 624 complete outputs. A 23-byte message contains fewer than six, and with so small a key space there is no reason to be clever.</li>
+<li><b>Four bytes per output is a choice.</b> The statement speaks of 8-bit outputs; using all four bytes of each number is equally valid and wastes nothing. It only has to be the same on both sides.</li>
+<li><b>The token check has two outcomes, and both are shown.</b> The token made by MT19937 is recognised: its seed is 1700000183, 111 seconds before the check. For the second token no seed in the last hour fits.</li>
+<li><b>What the second token really is.</b> It stands in for a token from a proper random source, but in this project it comes from the same small fixed-seed generator as all other test randomness. And “no seed fits” proves only that the token is not MT19937 seeded with a recent timestamp — not that it is good.</li>
+<li><b>The clock is virtual,</b> as in challenge 22: the time of issue and the time of the check are computed, nothing waits.</li>
+<li><b>The lesson.</b> A cipher is no stronger than the number of its possible keys, and a general-purpose generator must not produce secrets: tokens, keys and nonces need a cryptographically secure generator.</li>
+</ul>

@@ -1,0 +1,19 @@
+<h4>Approach</h4>
+<ol>
+<li>Build the oracle: it decrypts a number and says only whether the result starts with the bytes 00 02. Pad “kick it, CC” as 00 02, random non-zero bytes, 00, message, and encrypt it.</li>
+<li>Step 2a: try multipliers s = n / 3B, n / 3B + 1, … until the ciphertext times sᵉ gets a “yes”.</li>
+<li>Step 3: a “yes” means 2B ≤ m · s − r · n &lt; 3B for some whole r. For every possible r, solve for m and intersect with the interval known so far.</li>
+<li>Step 2c: with a single interval left, compute the next multiplier from its bounds — about twice the previous one — and go back to step 3.</li>
+<li>Stop when the interval contains one number. That number is the padded block; strip the padding.</li>
+</ol>
+<h4>Why this solution</h4>
+<ul>
+<li><b>What the oracle's “yes” is worth.</b> A block that starts with 00 02 is a number between 2B and 3B − 1, where B = 2²⁴⁰ for this 32-byte block. Multiplying the ciphertext by sᵉ multiplies the plaintext by s modulo n. So “yes” says that m · s, after subtracting n some whole number of times r, falls into that narrow band — and since we already know roughly where m is, only a few values of r are possible, each giving a narrow range for m.</li>
+<li><b>Why step 2c is fast.</b> Blind search needs tens of thousands of tries per hit: a random multiplier lands in the band with probability about B / n, here 1 in 33 thousand. Step 2c instead picks r first and computes the handful of s for which m · s − r · n must be close to the band for every m in the current interval. In this run it needs about two queries per round, and each round removes about one bit: 224 rounds of step 2c took the interval from 227 bits to a single value.</li>
+<li><b>The numbers of this run.</b> 225 rounds and 1581 oracle queries; the multiplier grows from 14 bits to 240. Running the reference code with a counter shows that 1088 of those queries went into step 2a — the first multiplier — and the remaining 493 into all 224 rounds of step 2c.</li>
+<li><b>The seed was chosen, and this matters.</b> The generator seed 4743 was picked from a scan of seeds so that the run needs few queries. An unassisted run typically needs tens of thousands, most of them spent on the blind search for a multiplier: with seeds 1 to 24 the same code needed between 561 and 67,714 queries, about 25 thousand at the median, and in a third of those runs two or three intervals did appear. The algorithm is the same; only the luck of the first multiplier is arranged, to keep the traces of five languages small and fast.</li>
+<li><b>What this run does not exercise.</b> Exactly one interval survives every round (the trace records a maximum of 1). The code contains step 2b and merges several intervals in step 3, but neither is reached here.</li>
+<li><b>The oracle checks only the first two bytes.</b> That is what the statement asks for. A real PKCS#1 v1.5 check also wants a 00 separator and at least eight non-zero filler bytes; a stricter oracle says “yes” less often and the attack needs more queries, but still works.</li>
+<li><b>Limits.</b> The modulus is 256 bits (two 128-bit primes), e = 3 — it could be factored instantly, as the statement admits. The oracle is a local function that decrypts through CRT for speed. The trace keeps per round only the phase, the size of s, the number of intervals and the interval width in bits, so the page shows how the search narrows, not the actual bounds.</li>
+<li><b>Exact integer arithmetic throughout.</b> Every bound is a ceiling or floor division of big integers, written with a small ceil_div helper. A bound that is off by one in the wrong direction can exclude the true plaintext, and the attack then never finishes.</li>
+</ul>

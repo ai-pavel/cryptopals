@@ -88,7 +88,7 @@ export function player({ count, render, label, start = 0, delay = 700 }) {
     i = Math.max(0, Math.min(count - 1, n));
     slider.value = i;
     pos.textContent = `${tr("Шаг", "Step")} ${i + 1} / ${count}${label ? ` · ${label(i)}` : ""}`;
-    stage.replaceChildren(...[].concat(render(i)));
+    stage.replaceChildren(...[].concat(render(i)).filter((x) => x !== null && x !== undefined && x !== false));
   };
   const stop = () => {
     clearInterval(timer);

@@ -1,0 +1,16 @@
+<h4>Approach</h4>
+<ol>
+<li>Write the new script and end it with a comment: “alert('Ayo, the Wu is back!');//” is exactly two blocks. Add a third block holding a 16-digit counter, still inside the comment.</li>
+<li>Run CBC over these three blocks with the public key and take the chain state S after them.</li>
+<li>Compute the glue block S ⊕ (first block of the original script) and append it, followed by the rest of the original script.</li>
+<li>If the glue block contains a byte that would end the comment, increase the counter and repeat.</li>
+</ol>
+<h4>Why this solution</h4>
+<ul>
+<li><b>Why it works.</b> When the chain reaches the glue block, it XORs it with its state S. S cancels, and AES receives the original script's first block — exactly what it received at the very start of the original, where the IV was zero. From that point on the chain is hashing the original script and ends in the original's MAC, 296b8d7c…bdd1.</li>
+<li><b>Why CBC-MAC fails as a hash.</b> Its security rests entirely on the key being secret. With the key published, anyone can compute the chain state at any point, so one freely chosen block is enough to steer it anywhere. A real hash is designed so that this is hard even though nothing is secret.</li>
+<li><b>Why a comment.</b> The glue block is computed, not chosen: it is 16 effectively random bytes, and the tail of the original, “as that?');”, is not valid code on its own. Both must be hidden from the JavaScript parser, and “//” hides everything up to the end of the line. The original's final line break then closes the comment.</li>
+<li><b>Why the counter.</b> A line break inside the glue block would end the comment early and the garbage after it would be a syntax error. So the block must not contain 0x0a or 0x0d, and the search also rejects 0xe2, the first byte of the UTF-8 line separators U+2028 and U+2029. About five random blocks in six pass this test; here the first attempt failed and the second succeeded.</li>
+<li><b>Alternatives rejected.</b> One could write an entirely new ending and decrypt backwards from the target MAC — the public key allows that too — to learn what the chain state must be before it. A glue block is needed all the same, so reusing the original's tail, which needs no decryption at all, is the simpler route.</li>
+<li><b>What was not checked.</b> The statement asks to make sure the script runs in a browser. The solution only guarantees the property that matters for that — no line break inside the comment — and does not launch a browser. The glue block contains bytes above 0x7f that are not valid UTF-8; a browser shows them as replacement characters inside the comment, which is harmless.</li>
+</ul>

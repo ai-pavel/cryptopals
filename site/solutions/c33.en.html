@@ -1,0 +1,12 @@
+<h4>Approach</h4>
+<p>Each side picks a secret number and publishes g raised to that secret modulo p. Each then raises the other side's public value to its own secret. Both arrive at the same number s, which is hashed into a key. The exchange is run twice: with the toy numbers p = 37, g = 5 and with the 1536-bit prime from the statement.</p>
+<h4>Why this solution</h4>
+<ul>
+<li><b>Why both sides get the same number.</b> Alice computes (gᵇ)ᵃ, Bob computes (gᵃ)ᵇ, and both equal gᵃᵇ modulo p. In the toy run a = 29 and b = 9 give A = 35, B = 6 and s = 6 on both sides. That s equals B there is a coincidence of tiny numbers, not a property of the method.</li>
+<li><b>Why an eavesdropper is stuck.</b> The wire carries p, g, A and B. Getting a back from A = gᵃ mod p is the discrete logarithm problem: with p = 37 you just try every exponent, with a 1536-bit p no known method finishes in any useful time.</li>
+<li><b>The remainder is taken at every step, not at the end.</b> Computing gᵃ in full first is impossible: the exponent itself has 1536 bits. Modular exponentiation squares and multiplies while keeping every intermediate result below p. The statement asks for a hand-written modexp; the Python reference uses the built-in three-argument pow instead, which does exactly that. The modular inverse in challenge 39 is the part written by hand.</li>
+<li><b>The key is a hash of s, not s itself.</b> s is a 1534-bit number here with visible mathematical structure; SHA-1 of its bytes, cut to 16 bytes, gives an AES-sized key. SHA-1 is the project's own implementation from Set 4.</li>
+<li><b>What is not random here.</b> The secrets come from a small fixed-seed generator so that all five languages produce identical traces. A real exchange needs a cryptographically secure source, and would also avoid degenerate secrets such as 0 or 1, which this code does not rule out.</li>
+<li><b>What this exchange does not give.</b> Neither side knows whom it is talking to, and nobody checks the public values. Challenges 34 and 35 exploit exactly that.</li>
+<li><b>The player has five steps</b> for the toy numbers: the parameters, each side's secret, the exchange, and the shared secret. The 1536-bit run is summarised below it.</li>
+</ul>

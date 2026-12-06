@@ -1,0 +1,18 @@
+<h4>Approach</h4>
+<ol>
+<li>Divide p − 1 by q and look for small prime factors of the result (the cofactor): every prime below 2¹⁶ that divides it exactly once.</li>
+<li>For each such prime r, build a number h of order r — a random number raised to the power (p − 1) / r — and send it to Bob in place of a public key.</li>
+<li>Bob computes K = h<sup>x</sup> mod p and returns a message with a MAC keyed by K. Only r values of K are possible, so walk through h⁰, h¹, h²… until the MAC matches. The matching power is x mod r.</li>
+<li>Stop as soon as the product of the primes used exceeds q, and combine the remainders with the Chinese Remainder Theorem into x.</li>
+</ol>
+<h4>Why this solution</h4>
+<ul>
+<li><b>Why Bob leaks anything.</b> The powers of h run in a circle of length r: h<sup>r</sup> = 1, h<sup>r+1</sup> = h and so on. So h<sup>x</sup> depends only on the remainder of x divided by r, and the MAC tells Eve which of the r candidates Bob got. Bob's mistake is that he never checks that the number he received belongs to the large subgroup of order q (the check is one exponentiation: h^q mod p must be 1).</li>
+<li><b>The cost is a sum, not a product.</b> Each remainder is searched separately. In this run 11 queries to Bob and 87,009 MAC checks recovered a 128-bit secret; the worst case for these 11 primes is 268,066 checks. Guessing x directly would take on the order of 2¹²⁸ attempts.</li>
+<li><b>Why exactly these primes.</b> The cofactor has 12 usable prime factors below 2¹⁶: 2, 5, 109, 7963, … 57529. The loop stops after the eleventh, 54319, because the product is then already larger than q (about 127.9 bits against 127.5); the twelfth is never sent. The limit 2¹⁶ is the one the statement suggests: a larger factor would cost proportionally more MAC checks.</li>
+<li><b>Repeated factors are skipped, as the statement advises.</b> The cofactor is divisible by 3², and the code leaves 3 out altogether. Using it would need a different way of building h and would gain a couple of bits at most.</li>
+<li><b>Each candidate costs one multiplication.</b> The search keeps the current power and multiplies it by h, so candidate number i is not recomputed from scratch. A cleverer logarithm algorithm (baby-step giant-step) is unnecessary for factors this small and could not be used anyway: Eve never sees K, only a MAC that says “yes” or “no”.</li>
+<li><b>Why the CRT is enough.</b> x is smaller than q, and the remainders determine one number below the product of the primes. Once that product exceeds q, the number is x itself.</li>
+<li><b>What is simulated.</b> Bob is an object in the same process, not a network peer; the MAC is HMAC-SHA256 keyed by the bytes of K. Bob's secret and Eve's random numbers come from a small generator with a fixed seed, so that all five languages produce the same trace. The attacking code only calls Bob; the final comparison with his real secret is a check made by the test, not part of the attack.</li>
+<li><b>The limit of the attack.</b> It worked completely only because the statement's p was chosen to have many small factors in p − 1. With honest parameters the small subgroups give only part of the secret — challenge 58 deals with the rest.</li>
+</ul>

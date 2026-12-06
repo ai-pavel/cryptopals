@@ -1,0 +1,23 @@
+<p>
+  <a href="https://cryptopals.com/static/challenge-data/20.txt" target="_blank" rel="noopener noreferrer">In this file</a>
+  find a similar set of Base64'd plaintext. Do with them exactly
+  what you did with the first, but solve the problem differently.
+</p>
+<p>
+  Instead of making spot guesses at to known plaintext, treat the
+  collection of ciphertexts the same way you would repeating-key
+  XOR.
+</p>
+<p>
+  Obviously, CTR encryption appears different from repeated-key XOR,
+  <i>but with a fixed nonce they are effectively the same thing.</i>
+</p>
+<p>
+  To exploit this: take your collection of ciphertexts and truncate
+  them to a common length (the length of the smallest ciphertext will
+  work).
+</p>
+<p>
+  Solve the resulting concatenation of ciphertexts as if for repeating-
+  key XOR, with a key size of the length of the ciphertext you XOR'd.
+</p>

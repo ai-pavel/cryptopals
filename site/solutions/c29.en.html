@@ -1,0 +1,17 @@
+<h4>Approach</h4>
+<ol>
+<li>Take the known message and its tag, SHA1(key ‖ message). Cut the 20-byte tag into five 32-bit numbers: these are the registers a…e in which SHA-1 keeps its state.</li>
+<li>Guess the key length. For that guess, build the padding the server's SHA-1 appended to key ‖ message before it produced the tag (the byte 0x80, zeros, the length in bits). This is the glue padding.</li>
+<li>Start SHA-1 from the five registers instead of its usual constants, tell it how many bytes have “already been hashed”, and hash “;admin=true”. The result is the tag for message ‖ glue padding ‖ “;admin=true”.</li>
+<li>Offer that message and tag to the server. If it refuses, the key length was wrong: try the next one, from 0 up to 32.</li>
+</ol>
+<h4>Why this solution</h4>
+<ul>
+<li><b>Why it works.</b> SHA-1 reads the input in 64-byte blocks and carries nothing from block to block except the five registers, and its output is those registers, unmodified. So the tag is a snapshot of the hash after key ‖ message ‖ padding. Whoever has the snapshot can go on hashing from there. The key was absorbed in the first block; we never need it again. This is the length extension attack.</li>
+<li><b>Why the padding ends up inside the message.</b> The server did not hash key ‖ message, it hashed key ‖ message ‖ padding. We can only continue after that padding, so it becomes part of the forged message: 77 bytes of the original, 36 bytes of glue, 11 bytes of new text — 124 bytes. The server, hashing key ‖ forged message, passes through exactly the state we started from.</li>
+<li><b>Why the key length has to be guessed.</b> The glue padding contains the length of key ‖ message and its number of zeros depends on it. The attacker knows the message but not the key. The server answers yes or no to every attempt, so the lengths are simply tried in turn: the 16th attempt, length 15, was accepted. The key here is 4 to 24 random bytes rather than the dictionary word the statement suggests; a key longer than 32 bytes would not be found without widening the range.</li>
+<li><b>The forged tag does not depend on the guess.</b> For every length tried, key ‖ message ‖ glue is exactly 128 bytes — two blocks — so the continuation is identical and gives the same tag, 68d22480…0237, sixteen times in a row. Only the message sent changes. It is visible in the player and is not a bug.</li>
+<li><b>Why SHA-1 is hand-written.</b> A library SHA-1 always starts from the standard constants and counts the length itself. The attack needs both overridden, so the implementation takes the starting registers and the number of bytes already processed as parameters. Otherwise it is ordinary SHA-1, checked against a test value in challenge 28.</li>
+<li><b>The limits of the forgery.</b> We can only append, and the result has non-printable padding bytes in the middle. That is enough when the receiver parses the string loosely, as here, where a trailing “;admin=true” wins.</li>
+<li><b>The lesson.</b> A hash whose output is its entire state must not be used as hash(key ‖ message). HMAC (challenge 31) hashes twice so that the outer result cannot be continued; newer hashes such as SHA-3 do not reveal their full state at all.</li>
+</ul>

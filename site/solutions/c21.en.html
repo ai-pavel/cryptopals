@@ -1,0 +1,11 @@
+<h4>Approach</h4>
+<p>The generator is written from the reference pseudocode in three parts. Seeding fills an array of 624 32-bit words from the seed. The “twist” mixes the whole array and runs once per 624 outputs. Each output takes the next word of the array and passes it through four tempering steps of shifts, masks and XOR. The test: seed 5489 must give 3499211612 as the first output.</p>
+<h4>Why this solution</h4>
+<ul>
+<li><b>Checked against a known value, not against a library.</b> 5489 is the default seed of the reference implementation and 3499211612 is its first output. Of the five languages here only Python's standard generator is a Mersenne Twister, and it prepares the state from the seed differently, so comparing with a built-in rand() would not work — and the statement forbids using it anyway.</li>
+<li><b>32-bit arithmetic is made explicit.</b> The algorithm assumes numbers that wrap at 32 bits. Python integers never overflow, so the multiplication in the seeding is masked by hand.</li>
+<li><b>The first twist happens before the first output.</b> The array produced by seeding is never handed out directly: the first request mixes it first. The trace shows the first six words right after seeding, starting with the seed 5489 itself.</li>
+<li><b>Tempering is kept as four separate stages.</b> A function returns all four intermediate values, so the visualization can show which bits each step changes, and challenge 23 can undo the steps one at a time.</li>
+<li><b>Fast and well distributed, but not secret.</b> The whole future of the generator is determined by its 624 words, and the outputs give those words away. Challenges 22–24 show three ways to exploit it.</li>
+<li><b>The player shows the first ten outputs:</b> the state word and its four tempering steps.</li>
+</ul>

@@ -1,0 +1,15 @@
+<h4>Approach</h4>
+<ol>
+<li><b>Part 1, the sender picks the IV.</b> The attacker asks the client to sign a transfer from its own account to itself, “from=mally&amp;to=mally&amp;amount=1000000”. It then rewrites “mally” to “alice” in the first block and XORs the same five-byte difference into the IV. The MAC is left as it was.</li>
+<li><b>Part 2, the IV is fixed at zero.</b> The attacker captures Alice's request with its MAC and gets a second request of its own signed. It appends the second message to the first (including the first one's padding), XORing the first block of the appended message with Alice's MAC. The MAC of the result is the MAC of the attacker's own message, which it already has.</li>
+</ol>
+<h4>Why this solution</h4>
+<ul>
+<li><b>Why part 1 works.</b> CBC never feeds the first block into AES directly; it feeds block ⊕ IV. If both are changed by the same difference, AES receives the same input as before, and everything after it — including the last block, the MAC — is unchanged. The key is never needed.</li>
+<li><b>Why part 2 works.</b> A CBC-MAC is the state of the chain after the last block. When the server reaches the glue block, its chain state is Alice's MAC; the glue block is (the attacker's first block ⊕ Alice's MAC), so the two MACs cancel and AES sees the attacker's first block exactly as it did when that message was signed from a zero IV. From there the chain repeats the attacker's signed message step by step. This is a length extension attack, done with XOR instead of a hash state.</li>
+<li><b>The glue block is garbage, and the server lets it through.</b> The attacker's first block, “from=mally&amp;tx_li”, turns into 16 meaningless bytes in the middle of the transfer list. The server here splits the list on “;” and silently skips any entry that is not “name:number”. That leniency is what makes the forgery usable; a strict parser that rejects the whole request on the first malformed entry would stop this particular message, though not the forged MAC itself.</li>
+<li><b>What the forgery costs the attacker's accuracy.</b> The garbage sticks to its neighbours. Alice's transfer to carol is lost, because the padding bytes and the start of the glue block were appended to its amount, and the attacker's “mally:1” entry is lost for the same reason. The server carried out two transfers: 10 to bob and 1,000,000 to mally.</li>
+<li><b>Limits of part 1.</b> Only the first 16 bytes can be rewritten this way, so the sender's name has to sit in the first block, and the result must still parse — here both names are five letters long.</li>
+<li><b>No real servers.</b> The statement itself says to go lo-fi: client, server and attacker are functions in one program sharing a key variable the attacker code does not read. The network adds nothing to the attack.</li>
+<li><b>How to fix the protocol.</b> A fixed IV closes part 1 but not part 2. Plain CBC-MAC is safe only for messages of one fixed length. For variable lengths, put the length in the first block or encrypt the final block under a second key (that is what CMAC does) — or use HMAC.</li>
+</ul>

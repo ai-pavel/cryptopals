@@ -1,0 +1,16 @@
+<h4>Approach</h4>
+<ol>
+<li>Implement DSA signing and verification with the parameters from the statement, and check them on a key and a nonce k of our own: the signature verifies, a changed hash is rejected, and the formula x = (s · k − H) / r mod q returns our key.</li>
+<li>For the statement's signature, go through k = 1, 2, 3, … and compute gᵏ mod p mod q until it equals r.</li>
+<li>Put the k that was found into the formula to get the private key x, and compare the SHA-1 of its hex form with the fingerprint in the statement.</li>
+</ol>
+<h4>Why this solution</h4>
+<ul>
+<li><b>Why k gives the key away.</b> The signing equation is s = (H + x · r) / k mod q. Everything in it is public except x and k. One equation with two unknowns hides both; once k is known, x is one subtraction and one division away. This is why k must be as secret as the key itself.</li>
+<li><b>Why each k can be tested alone.</b> r = (gᵏ mod p) mod q depends on k and on nothing else — not on the message, not on the key. So a guess for k is confirmed or refuted by comparing with r, and 65535 candidates is a tiny search. Here the answer is k = 16575.</li>
+<li><b>One multiplication per candidate.</b> Since the candidates are consecutive, gᵏ⁺¹ is gᵏ · g. The loop keeps the running power and multiplies by g once per step instead of computing a full exponentiation (a couple of dozen multiplications for a 16-bit k) for every candidate: 16575 modular multiplications in all.</li>
+<li><b>The alternative that was rejected.</b> One could instead compute a candidate x for every k and test whether gˣ mod p equals the public key y. That costs a 160-bit exponentiation per candidate. Comparing with r is cheaper, and y stays free for an independent check afterwards.</li>
+<li><b>Three independent checks of the result.</b> gˣ mod p equals the statement's y; signing the same hash with this x and this k reproduces the statement's (r, s) exactly; and the fingerprint matches. The fingerprint is SHA-1 of x written as lowercase hex text, computed with the hand-written SHA-1 from Set 4.</li>
+<li><b>What is not done.</b> Parameter generation is skipped, as the statement allows; p, q and g are the given ones. The self-test key and its k come from a fixed-seed generator so that the five languages agree. The search starts at k = 1 because k = 0 is not usable in DSA.</li>
+<li><b>The lesson.</b> A 160-bit key was lost because a 160-bit random number was replaced by a 16-bit one. Any shortfall in the randomness of k leaks the key — fully here, bit by bit in subtler real cases.</li>
+</ul>

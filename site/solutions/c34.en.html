@@ -1,0 +1,13 @@
+<h4>Approach</h4>
+<p>The attacker M stands between Alice and Bob and replaces both public values with p itself. Each side then computes p raised to its secret modulo p, which is 0. Both hold the same “shared secret” s = 0, M knows it without learning any secret exponent, derives the same AES key and reads both encrypted messages while passing them on unchanged.</p>
+<h4>Why this solution</h4>
+<ul>
+<li><b>Why p of all numbers.</b> Any power of p is divisible by p, so pᵃ mod p = 0 and pᵇ mod p = 0 whatever a and b are. The attacker needs no computation and no guessing; the result is fixed in advance.</li>
+<li><b>The key becomes a public constant.</b> The key is SHA-1(s) cut to 16 bytes. The number 0 is written as an empty byte string before hashing, so the key is the start of SHA-1 of the empty string, da39a3ee5e6b4b0d3255bfef95601890. Anyone can compute it.</li>
+<li><b>Why parameter injection and not the generic attack.</b> M could instead run two honest exchanges, one with each side, and re-encrypt every message between two different keys. Injection is simpler: both sides end with the same key, so M forwards the packets untouched and only reads them. The statement asks for this variant because the same trick returns in later challenges.</li>
+<li><b>Both sides see a working protocol.</b> Bob decrypts Alice's message and Alice receives her own text back as the echo. Nothing fails, so nothing warns them. The trace also records that the real A and B were different numbers that never reached the other side.</li>
+<li><b>The attacker reads with the same routine as the parties.</b> M decrypts each packet with the key derived from 0. A wrong key would leave invalid padding and raise an error; here both packets (32 bytes of ciphertext plus the 16-byte IV) open to the 22-byte message.</li>
+<li><b>What is simulated.</b> Nothing goes over a network: the parties are objects, and the attacker is the code that sits between their calls — the statement allows that. Secrets and IVs come from a fixed-seed generator so that all five languages produce identical traces.</li>
+<li><b>The lesson.</b> Diffie–Hellman without authentication tells you that you share a key with someone, not with whom. Checking that a received public value lies between 2 and p − 2 stops this particular trick; only authenticating the exchange stops a man-in-the-middle in general.</li>
+<li><b>The player has seven steps:</b> the six messages of the log and the outcome.</li>
+</ul>

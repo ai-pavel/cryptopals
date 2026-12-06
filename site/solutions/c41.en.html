@@ -1,0 +1,17 @@
+<h4>Approach</h4>
+<ol>
+<li>Build the server: it decrypts any number once and keeps the SHA-1 hash of every ciphertext it has seen, refusing a repeat.</li>
+<li>Encrypt the message and let the “legitimate user” submit it, so the captured ciphertext C is already on the server's list. Try to replay C and record that the server refuses.</li>
+<li>Pick a random S, send C′ = Sᵉ · C mod N, and get back P′.</li>
+<li>Multiply P′ by the inverse of S modulo N. That is the original message.</li>
+</ol>
+<h4>Why this solution</h4>
+<ul>
+<li><b>Why it works.</b> Unpadded RSA is multiplicative: (S · P)ᵉ = Sᵉ · Pᵉ modulo N. So Sᵉ · C is a valid encryption of S · P, and the server, decrypting it, hands back S · P mod N. We chose S, so we can remove it. The private key is never touched — the server applies it for us.</li>
+<li><b>Why the replay check does not help.</b> The server compares hashes of ciphertexts, and C′ is a different number with a different hash. Remembering ciphertexts cannot work here in principle: every S gives another disguise of the same message, and there are about as many of them as there are numbers below N.</li>
+<li><b>“Division” is multiplication by an inverse.</b> P′ / S modulo N means P′ · S⁻¹, where S⁻¹ comes from the extended Euclid routine written for challenge 39. An inverse exists unless S shares a factor with N; for a random S that practically never happens (and finding such an S would factor N).</li>
+<li><b>The replay is tried first, on purpose.</b> The run records that the plain replay was refused. Without that step the demonstration would not show that the defence is there and is bypassed rather than absent.</li>
+<li><b>Limits of the demonstration.</b> The modulus is 511 bits (two 256-bit primes) with e = 3 — far too small for real use, chosen so that all five languages finish quickly. S comes from a fixed-seed generator so that the traces coincide. The server is a local object, not a network service, and it decrypts through the two prime factors (CRT) only because that is faster; the result is the same number.</li>
+<li><b>The lesson.</b> The flaw is the missing padding, not the missing replay protection. With proper randomised padding the product S · P would almost never decrypt to a well-formed block, and the server would return an error instead of a number. The same trick, used honestly, is called blinding: it lets someone get a value signed or decrypted without showing it.</li>
+<li><b>The player has four steps:</b> the captured ciphertext, the refused replay, the blinded ciphertext with the server's answer, and the division by S. The last two are recomputed in your browser.</li>
+</ul>

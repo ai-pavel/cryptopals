@@ -1,0 +1,18 @@
+<h4>Approach</h4>
+<ol>
+<li>The oracle builds the request with our text as its body, compresses it, encrypts it under a fresh random key and returns only the length.</li>
+<li>To find the next cookie character, send “sessionid=” + what is already known + a candidate, for each of the 65 base64 characters. The candidate that makes the request shortest is the right one.</li>
+<li>If no single candidate stands out, put one more “shifter” byte in front and try again. Before each round, a probe with “~”, which cannot be a cookie character, gives the size of a wrong guess; candidates are tried only when that size has just grown.</li>
+<li>Stop at the base64 padding “=”. Run the whole thing twice: with a stream cipher (CTR) and with CBC.</li>
+</ol>
+<h4>Why this solution</h4>
+<ul>
+<li><b>Why it works.</b> The compressor replaces a repeated string with a short reference to its earlier occurrence. Our body repeats “sessionid=…” from the Cookie header, so it is already written as such a reference. A right guess makes the repeat one character longer at almost no cost; a wrong guess has to be written out as a separate character, about one byte. Encryption hides the bytes but not how many there are.</li>
+<li><b>Why the shifters.</b> The compressor writes bits and the length is seen in bytes, so a gain of a few bits can vanish in rounding. In the fixed DEFLATE code, bytes with values 144 and above take 9 bits instead of 8, so every such byte put in front moves all later output by one bit against the byte grid. Adding them one at a time eventually places the output where a wrong guess spills into a new byte and the right one does not. The shifters are 128 bytes arranged so that no three in a row repeat, otherwise the compressor would fold them up.</li>
+<li><b>With a stream cipher this was rarely needed.</b> 42 of the 44 characters were found with no shifters, the other two with one and two. The run made 3,102 oracle queries.</li>
+<li><b>Why CBC needs the alignment trick.</b> CBC pads to whole 16-byte blocks, so a one-byte gain is normally invisible. The same shifters are added until a wrong guess makes the compressed request exactly fill its blocks: PKCS#7 padding then adds a whole extra block, while the right guess, one byte shorter, does not. The lengths seen were 128 against 144 for 41 characters and 144 against 160 for three. It took 6 shifters on most steps and 20 on those three, and 6,265 queries in all.</li>
+<li><b>Why a hand-written compressor instead of zlib.</b> Each language's zlib produces slightly different lengths, and this project requires the traces of all five implementations to be identical. So the solution carries its own small DEFLATE compressor: one block, fixed Huffman codes, the nearest longest match. Its output is valid DEFLATE that any standard decompressor reads back. It is simpler than real zlib, which builds its own code tables for each message; against real zlib the attack works the same way but with more noise.</li>
+<li><b>Guarding against false positives.</b> A candidate wins only if it alone gives the smallest size and that size is below the wrong-guess size. A tie means “no signal here” and the search moves to the next shift rather than guessing.</li>
+<li><b>What the attack assumes.</b> That the cookie is preceded by the known text “sessionid=”, that it consists of base64 characters, and that it ends with “=”: the stop rule depends on this cookie's padding. A cookie without it would stop only when no character stood out, or at the 64-character limit.</li>
+<li><b>The lesson.</b> Compressing a secret together with attacker-controlled text leaks the secret through the length. This is the CRIME attack; the fix was to stop compressing request headers that way.</li>
+</ul>

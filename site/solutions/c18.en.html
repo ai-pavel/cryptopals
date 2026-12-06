@@ -1,0 +1,11 @@
+<h4>Approach</h4>
+<p>For block number i build a 16-byte counter block: 8 bytes of nonce followed by 8 bytes of block number, both with the least significant byte first. Encrypt it with AES to get 16 bytes of keystream and XOR them with the next 16 bytes of data; the last block uses only as many keystream bytes as there is data. The same function encrypts and decrypts.</p>
+<h4>Why this solution</h4>
+<ul>
+<li><b>Only AES encryption is used.</b> The counter is always encrypted, never decrypted — even when we decrypt a message. The inverse AES transform from challenge 7 is not needed at all.</li>
+<li><b>No padding.</b> The message is 52 bytes: three full blocks and 4 bytes. The fourth keystream block is cut to 4 bytes and the rest is thrown away, so the ciphertext is exactly as long as the plaintext.</li>
+<li><b>The counter layout is the one from the statement.</b> With nonce 0 the four counter blocks differ only in byte 8, which goes 0, 1, 2, 3. Any other layout would work as a cipher but would not decrypt the given string.</li>
+<li><b>The loop is written out for the trace.</b> The solution computes the counter and keystream of every block itself so they can be shown, and then checks the result against the shared <code>ctr</code> helper that the later challenges use: encrypting the recovered text must give back the original ciphertext.</li>
+<li><b>What makes it fragile.</b> The keystream depends only on the key, the nonce and the position. Use the same key and nonce for two messages and both are XORed with the same bytes — challenges 19 and 20 exploit exactly that.</li>
+<li><b>The player shows one block per step:</b> counter, keystream, ciphertext, plaintext.</li>
+</ul>

@@ -1,0 +1,17 @@
+<h4>Approach</h4>
+<ol>
+<li>Read the 11 signatures from the file: message, s, r and m (the SHA-1 of the message, given in hex).</li>
+<li>Go through them once, remembering where each r was first seen. A second signature with an r already seen forms a pair.</li>
+<li>For the first pair compute k = (m₁ − m₂) / (s₁ − s₂) mod q, then x = (s₁ · k − m₁) / r mod q with the function from challenge 43.</li>
+<li>Check the key against the public key and the fingerprint from the statement.</li>
+</ol>
+<h4>Why this solution</h4>
+<ul>
+<li><b>Why equal r means equal k.</b> r = (gᵏ mod p) mod q is computed from the nonce k alone. Two signatures with the same r were made with the same k, and anyone can see this by looking at the signatures — no computation is needed to find the victim pair. The file contains three such pairs: signatures 0 and 8, 1 and 9, 2 and 10.</li>
+<li><b>Where the formula comes from.</b> Both signatures satisfy s · k = m + x · r (mod q) with the same k, x and r. Subtracting one from the other removes x · r and leaves (s₁ − s₂) · k = m₁ − m₂. That is one equation with one unknown.</li>
+<li><b>Everything is modulo q.</b> s₁ − s₂ may be negative; the code reduces it into the range 0 … q − 1 before inverting it, and “division” is multiplication by the modular inverse. This is the statement's warning about the lost hour.</li>
+<li><b>A dictionary, not a comparison of every pair.</b> One pass with a table keyed by r finds the repeats. With 11 signatures the saving is nothing, but the code is no longer than the double loop.</li>
+<li><b>One pair is enough, the others are a check.</b> The solution uses only the first pair. The page solves all three pairs again in your browser: each has a different k, and all three lead to the same x — which is what should happen if the formulas are right, since all signatures share one key.</li>
+<li><b>Limits.</b> The table remembers only the first signature for each r, so if three signatures shared one r, only pairs with the first would be listed; this file has no such case. If two signatures with the same r also had the same s, the divisor would be zero and the code would stop with an error. The m values are taken from the file rather than recomputed from the messages.</li>
+<li><b>The lesson.</b> In challenge 43 k was guessable; here it is merely repeated, and that is just as fatal. This is the mistake that exposed the PlayStation 3 signing key. Modern schemes derive k from the key and the message, so there is no random number generator to fail.</li>
+</ul>

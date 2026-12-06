@@ -1,0 +1,13 @@
+<h4>Approach</h4>
+<p>In the simplified protocol the server's B is a plain Diffie–Hellman value that does not involve the password. The attacker therefore poses as the server: it picks its own salt, b, B = gᵇ and u, and receives the client's A and HMAC. After that the client is no longer needed. For every word of a dictionary the attacker computes what the HMAC would be if that word were the password, and stops at the first match.</p>
+<h4>Why this solution</h4>
+<ul>
+<li><b>Why the proof can be recomputed.</b> The client computes S = B^(a + u·x) mod N. Since B = gᵇ, this equals (A·g^(x·u))ᵇ. The attacker knows A (the client sent it), b and u (it chose them) and the salt; the only unknown is x = SHA-256(salt | password). Each candidate password gives a candidate S and a candidate HMAC to compare with the real one.</li>
+<li><b>Why full SRP does not allow this.</b> There B = k·v + gᵇ, so only a server that knows the verifier can send a B the client's formula will undo. A fake server gets no testable proof for a whole dictionary. Dropping the k·v term removes exactly that protection.</li>
+<li><b>Offline is the dangerous part.</b> One short conversation with the victim, and then unlimited guesses on the attacker's own machine: no lockout after three tries, no log entry, no rate limit.</li>
+<li><b>The salt does not help.</b> The attacker chooses it. A salt protects stored verifiers against precomputed tables; it does nothing for a client talking to an impostor.</li>
+<li><b>This run.</b> The password “apollo” is found on the 86th of 102 words. Each guess costs two modular exponentiations with a 1536-bit modulus plus a few hash computations; the whole scan takes roughly a second in the Python run and about a tenth of that in Go.</li>
+<li><b>Honest limits.</b> The dictionary is a 102-word list written for this project, and the victim's password is drawn from that same list by the fixed-seed generator, so a hit is guaranteed. A real attack succeeds only if the password is in the attacker's list — which for human-chosen passwords it often is. Nothing goes over a network; client and attacker are code in one program.</li>
+<li><b>A cheaper variant was not used.</b> The attacker could choose b = 1 and u = 1, making S = A·gˣ and saving an exponentiation per guess. The code takes random values because the statement says “arbitrary”, and the attack works for any of them.</li>
+<li><b>One player step is one word tried,</b> 86 in total, ending on the match.</li>
+</ul>

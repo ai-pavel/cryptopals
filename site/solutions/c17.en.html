@@ -1,0 +1,13 @@
+<h4>Approach</h4>
+<p>Take the ciphertext one block at a time and send the server two-block messages: a block we invent, followed by the block we want to read. Try all 256 values of the last byte of our block until the server reports valid padding — the server's plaintext then ends in 01, which reveals the last byte of AES⁻¹ of the target block. Then aim for 02 02, then 03 03 03, moving right to left; every new byte costs at most 256 queries. XORing the recovered AES⁻¹ bytes with the real previous block (the IV for the first block) gives the plaintext.</p>
+<h4>Why this solution</h4>
+<ul>
+<li><b>Why a yes/no answer is enough.</b> In CBC a plaintext block is AES⁻¹(C) XOR the previous block, and the previous block is ours to choose. When our byte g makes the padding valid for the padding value p, the hidden AES⁻¹ byte is simply g XOR p. The key is never touched.</li>
+<li><b>The forged block goes where the IV goes.</b> Every oracle call carries exactly one target block and our block in the IV position. The first block is then no special case, and the blocks are decrypted independently of each other.</li>
+<li><b>The false positive on the last byte is checked, not hoped away.</b> If the byte before it happens to decrypt to 02, an ending of 02 also passes as “02 02”. After a hit on the last byte the code changes byte 14 and asks again: a real 01 survives, anything longer does not. This costs one extra query per block; in this run the first hit was the real one in all three blocks.</li>
+<li><b>Cost.</b> 7088 oracle queries for 48 bytes (three blocks), about 148 per byte; the worst case is 256 per byte plus the confirming query. Compare that with trying 2¹²⁸ keys.</li>
+<li><b>The padding is decrypted like everything else.</b> The attack returns all 48 bytes: 35 characters of text and 13 bytes of 0x0d, which are stripped at the end. This is the statement's point that the oracle works on any block, padded or not.</li>
+<li><b>What is not random here.</b> The key, the IV and the choice of line come from a small generator with a fixed seed, so that all five languages produce the same trace; the “random” line is therefore always the first of the ten. The attacking code only calls the oracle and never reads the key. The oracle is a local function, not a server on a network.</li>
+<li><b>The lesson.</b> The server leaked one bit per request through a side channel — the difference between “bad padding” and everything else. Integrity protection checked before decryption (a MAC over the ciphertext) removes the leak.</li>
+<li><b>One step per byte in the player:</b> the forged block, the padding the server sees, the recovered AES⁻¹ byte and the plaintext byte it gives.</li>
+</ul>

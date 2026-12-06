@@ -1,0 +1,17 @@
+<h4>Approach</h4>
+<ol>
+<li>Generate a 1024-bit key and an oracle that decrypts a number and says only whether the result is even.</li>
+<li>Multiply the ciphertext by 2ᵉ mod n, which doubles the hidden plaintext, and ask the oracle.</li>
+<li>“Even” means the doubling did not pass n: the plaintext is in the lower half of the current range. “Odd” means it did: the upper half. Halve the range accordingly.</li>
+<li>Repeat 1024 times, once per bit of n. The upper bound is then the message.</li>
+</ol>
+<h4>Why this solution</h4>
+<ul>
+<li><b>Why parity reveals a wrap.</b> Doubling any number gives an even number. If the doubled plaintext is still below n, nothing is subtracted and the oracle sees an even value. If it reached n, exactly one n is subtracted, and n is odd — so the result is odd. (The statement says “the modulus is a prime number”; it is a product of two primes, and what matters is only that it is odd.) Each answer is therefore one comparison of the plaintext with a midpoint: a binary search over the whole range 0 … n.</li>
+<li><b>Bounds are kept as exact fractions.</b> After i steps the plaintext lies between n · lo / 2ⁱ and n · hi / 2ⁱ; the code stores only the whole numbers lo and hi and doubles them at every step. The obvious alternative — halving two big integers each round — rounds every time, and the errors pile up until the last character of the message comes out wrong (with this very key the naive version ends in “Medin” plus a stray byte). With exact numerators nothing is rounded until the bound is printed.</li>
+<li><b>The ciphertext is doubled cumulatively.</b> Each round multiplies the previous ciphertext by 2ᵉ once more, so the i-th query holds 2ⁱ · P mod n. Nothing is recomputed from scratch.</li>
+<li><b>Cost.</b> 1024 oracle queries, one per bit of the modulus, each a full private-key decryption on the server side. The oracle decrypts through the two prime factors (CRT) purely for speed. Compare this with factoring a 1024-bit number.</li>
+<li><b>What the player shows, and what it leaves out.</b> The trace keeps every 8th step, 128 of 1024, so one step of the player is eight queries and only the last of the eight answers is shown. The message is 67 bytes, 536 of the 1024 bits, so about the first half of the queries only establishes that the top of the number is zero; the first correct characters show up at step 496.</li>
+<li><b>Limits.</b> The key is two 512-bit primes from a fixed-seed generator with e = 3, and the message is unpadded. The oracle is a local function. The final answer is read from the upper bound, as the statement suggests.</li>
+<li><b>The lesson.</b> A single leaked bit per decryption is enough to decrypt everything, because RSA lets the attacker transform the hidden plaintext in a known way before each question. Challenges 47 and 48 use the same idea with a different leaked bit.</li>
+</ul>

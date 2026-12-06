@@ -5,6 +5,7 @@ import (
 	"bytes"
 	"crypto/aes"
 	"encoding/base64"
+	"encoding/binary"
 	"encoding/hex"
 	"errors"
 	"math/bits"
@@ -99,6 +100,35 @@ func readBase64(path string) []byte {
 	out, err := base64.StdEncoding.DecodeString(string(raw))
 	check(err)
 	return out
+}
+
+// readBase64Lines decodes every non-empty line of a file from base64.
+func readBase64Lines(path string) [][]byte {
+	var out [][]byte
+	for _, line := range readLines(path) {
+		raw, err := base64.StdEncoding.DecodeString(line)
+		check(err)
+		out = append(out, raw)
+	}
+	return out
+}
+
+// hexAll hex-encodes every item.
+func hexAll(items [][]byte) []string {
+	out := make([]string, len(items))
+	for i, item := range items {
+		out[i] = hex.EncodeToString(item)
+	}
+	return out
+}
+
+// latin1 decodes bytes as Latin-1: every byte becomes the code point of the same value.
+func latin1(data []byte) string {
+	runes := make([]rune, len(data))
+	for i, b := range data {
+		runes[i] = rune(b)
+	}
+	return string(runes)
 }
 
 func unhex(s string) []byte {
@@ -222,6 +252,25 @@ func cbcDecrypt(key, iv, data []byte) []byte {
 	return out
 }
 
+// ctr encrypts a running counter and XORs the result with the data. The same call decrypts.
+//
+// Counter block = 64-bit little-endian nonce || 64-bit little-endian block number.
+func ctr(key []byte, nonce uint64, data []byte) []byte {
+	block, err := aes.NewCipher(key)
+	check(err)
+	out := make([]byte, len(data))
+	var counter, stream [aes.BlockSize]byte
+	binary.LittleEndian.PutUint64(counter[:8], nonce)
+	for i := 0; i < len(data); i += aes.BlockSize {
+		binary.LittleEndian.PutUint64(counter[8:], uint64(i/aes.BlockSize))
+		block.Encrypt(stream[:], counter[:])
+		for j, b := range data[i:min(i+aes.BlockSize, len(data))] {
+			out[i+j] = b ^ stream[j]
+		}
+	}
+	return out
+}
+
 // Rng is xorshift32: deterministic "randomness", so every language produces the same trace.
 //
 // The attacks never look at this state: keys and prefixes stay unknown to the attacking code.
@@ -252,4 +301,46 @@ func (r *Rng) bytes(n int) []byte {
 		out[i] = byte(r.u32() >> 16)
 	}
 	return out
+}
+
+// How often each letter starts an English word, in per mille. Used for the first column of a text.
+var firstFreq = map[byte]int{
+	't': 160, 'a': 117, 'o': 76, 'i': 73, 's': 67, 'w': 55, 'c': 52, 'b': 44, 'p': 43, 'h': 42,
+	'f': 40, 'm': 38, 'd': 32, 'r': 28, 'e': 28, 'l': 24, 'n': 23, 'g': 16, 'u': 12, 'k': 9,
+	'v': 8, 'y': 8, 'j': 5, 'q': 2, 'x': 1, 'z': 1,
+}
+
+// scoreFirst scores bytes that each start a line: capital letters, weighted by word-initial frequency.
+//
+// XORing with 0x20 swaps the case of every letter, so a column made only of letters has two
+// equally good keys under score(). Expecting capitals at the start of a line breaks the tie.
+func scoreFirst(data []byte) int {
+	total := 0
+	for _, b := range data {
+		switch {
+		case b >= 'A' && b <= 'Z':
+			total += firstFreq[b+32]
+		case b >= 'a' && b <= 'z':
+			total += firstFreq[b] / 2
+		default:
+			total += byteScore[b]
+		}
+	}
+	return total
+}
+
+// bestColumnKey finds the best keystream byte for one column of same-keystream ciphertexts.
+// Ties go to the smaller key.
+func bestColumnKey(column []byte, first bool) byte {
+	rate := score
+	if first {
+		rate = scoreFirst
+	}
+	bestKey, bestScore := 0, rate(column)
+	for key := 1; key < 256; key++ {
+		if s := rate(xorSingle(column, byte(key))); s > bestScore {
+			bestKey, bestScore = key, s
+		}
+	}
+	return byte(bestKey)
 }

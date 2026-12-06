@@ -115,3 +115,16 @@ def cbc_decrypt(key: bytes, iv: bytes, data: bytes) -> bytes:
         out.append(bytes(a ^ b for a, b in zip(decrypt_block(rk, block), prev)))
         prev = block
     return b"".join(out)
+
+
+def ctr(key: bytes, nonce: int, data: bytes) -> bytes:
+    """CTR: encrypt a running counter and XOR the result with the data. The same call decrypts.
+
+    Counter block = 64-bit little-endian nonce || 64-bit little-endian block number.
+    """
+    rk = expand_key(key)
+    out = bytearray()
+    for i in range(0, len(data), 16):
+        stream = encrypt_block(rk, nonce.to_bytes(8, "little") + (i // 16).to_bytes(8, "little"))
+        out += bytes(a ^ b for a, b in zip(data[i:i + 16], stream))
+    return bytes(out)

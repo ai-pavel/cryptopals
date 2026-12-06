@@ -1,0 +1,12 @@
+<h4>Approach</h4>
+<p>The routine waits between 40 and 1000 seconds, seeds the generator with the time, waits again and returns the first output. The attacker knows roughly when that happened: try the current time as the seed, then one second earlier, and so on, each time comparing the first output of a fresh generator with the one observed. The first match is the seed.</p>
+<h4>Why this solution</h4>
+<ul>
+<li><b>Why it works.</b> A 32-bit seed has about four billion possible values, but a seed taken from the clock a few minutes ago has at most a couple of thousand. Here the seed 1700000818 is found on candidate 933: it lies 932 seconds before “now”.</li>
+<li><b>Backwards from now.</b> The seed is somewhere in the recent past and nowhere else, so the search starts at the present moment and stops at the first match. It gives up after 3600 candidates (one hour); the routine cannot wait longer than 1000 seconds.</li>
+<li><b>A virtual clock instead of real waiting.</b> Nothing actually sleeps: time starts at a fixed 1 700 000 000 and “waiting” adds seconds to it. The statement allows simulating the passage of time. It makes the run instant and identical in all five languages — the two delays come from a fixed-seed generator, so they are 818 and 932 seconds every time. The cost is the one the authors mention: you do not get to drink the coffee.</li>
+<li><b>One output is enough to be sure.</b> A wrong seed would have to produce the same 32-bit number by accident. With 933 candidates the chance is about one in 4.6 million.</li>
+<li><b>Each candidate is a full initialisation:</b> 624 words of seeding and one twist. That is still trivial work for a thousand candidates.</li>
+<li><b>The trace keeps only the last 12 candidates</b> of the 933, which is what the player shows.</li>
+<li><b>The lesson.</b> The time is not a secret. A seed must come from a source the attacker cannot enumerate.</li>
+</ul>

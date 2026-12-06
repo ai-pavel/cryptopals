@@ -1,0 +1,15 @@
+<h4>Approach</h4>
+<ol>
+<li>Build two toy hashes of the Merkle–Damgård kind from AES: f with a 16-bit state and g with a 20-bit state.</li>
+<li>From f's current state, try blocks until two different ones lead to the same next state. Remember the pair, move to that state, repeat. After n pairs there are 2ⁿ messages — one block chosen from each pair — that all have the same f hash.</li>
+<li>Hash every message of that pool with g. Once the pool has 2¹⁰ messages, look for two with the same g hash; if there are none, add one more pair, which doubles the pool, and look again.</li>
+</ol>
+<h4>Why this solution</h4>
+<ul>
+<li><b>Why collisions multiply.</b> An iterated hash remembers nothing about a message except its current state. If two blocks lead from one state to the same next state, everything that follows is identical whichever was used. So the choices at different positions are independent: n pairs cost n collision searches but give 2ⁿ colliding messages.</li>
+<li><b>Why this breaks f ‖ g.</b> A collision in g among random messages needs about 2¹⁰ of them. The pool supplies that many messages which already collide in f, at the price of ten or so cheap f collisions. Here the pool of 1,024 had no g collision yet; the eleventh pair doubled it to 2,048, and messages no. 392 and no. 532 collide in g as well.</li>
+<li><b>The measured cost.</b> 4,226 compression calls for the eleven f collisions (93 to 649 tries each) and 4,094 calls to hash the pool with g: 8,320 in total. A good 36-bit hash would need about 2¹⁸ = 262,144 — some thirty times more.</li>
+<li><b>The pool is hashed incrementally.</b> Hashing 2,048 messages of 11 blocks from scratch would take 22,528 calls. Instead the solution keeps g's state for every message so far and extends each by both blocks of the new pair, so each step costs only twice the pool size. The price is memory: one state per message in the pool.</li>
+<li><b>Why the hashes are tiny.</b> With 16 and 20 bits a collision takes a few hundred tries and the whole run a fraction of a second. For real hashes nothing changes in the logic, only in the cost: the attack on a pair of 160-bit hashes would need 80 collisions of 2⁸⁰ work each and a pool of 2⁸⁰ messages — out of reach, but far below the 2¹⁶⁰ the concatenation seems to promise.</li>
+<li><b>Simplifications in the code.</b> A message block is just a counter written into 16 bytes, so messages are not meaningful text. The final length block is not applied in this challenge: all messages in the pool have the same length, so it would change both hashes of both messages in the same way and the collision would stand.</li>
+</ul>

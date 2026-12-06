@@ -1,0 +1,12 @@
+<h4>Approach</h4>
+<p>The server never stores the password. At registration it keeps a random salt and a verifier v = gˣ mod N, where x is a hash of the salt and the password. At login the two sides run a Diffie–Hellman-like exchange in which the server's public value is mixed with v. Both compute a secret S — the client from the password, the server from v — and the client proves it has the same S by sending an HMAC. The same server object then handles two attempts: the correct password is accepted, a wrong one is rejected.</p>
+<h4>Why this solution</h4>
+<ul>
+<li><b>Why the two S values agree.</b> The server sends B = k·v + gᵇ. A client that knows the password can compute v = gˣ and subtract k·v, leaving gᵇ; raising it to a + u·x gives g to the power b·(a + u·x). The server computes (A·vᵘ)ᵇ = (gᵃ·gˣᵘ)ᵇ — the same number. In the trace both sides hold the same 1536-bit S for the correct password.</li>
+<li><b>What a wrong password does.</b> The client subtracts the wrong k·gˣ, what remains is not gᵇ, and the two S values differ (the trace shows two unrelated numbers). The HMAC does not match and the server refuses. The client never learns anything about the right password from this.</li>
+<li><b>Why a proof instead of S itself.</b> S becomes the session key, so it must not travel. The client sends HMAC-SHA256(K, salt) with K = SHA-256(S); only someone holding the same S can produce or check it.</li>
+<li><b>Numbers and strings.</b> SHA-256 works on bytes, the protocol on integers. The code follows the statement's author: an integer is hashed as its decimal ASCII text, and a digest becomes an integer by reading its hex form as a number. Any convention works as long as both sides use the same one.</li>
+<li><b>SHA-256 and HMAC come from the standard library.</b> Set 4 already built SHA-1 and HMAC by hand; the subject here is the protocol, so rewriting a hash function would add code and no insight.</li>
+<li><b>What is simplified.</b> Nothing goes over a network — client and server are code in one program. There is one user: the email is recorded in the trace but the server does not look anything up by it. k is the constant 3, as the statement says. The salt, a and b come from a fixed-seed generator so that all five languages produce identical traces. And the server does not check A — challenge 37 uses that.</li>
+<li><b>The player has five steps:</b> registration, the two messages, the computation of S on both sides, and the proof — shown for both attempts at once.</li>
+</ul>

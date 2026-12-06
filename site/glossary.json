@@ -347,6 +347,1050 @@
     "text": "В текстовом формате у некоторых символов есть структурный смысл: «&» и «=» в строках k=v, «;» в cookie. Если они разрешены во вводе, пользователь может подставить лишние поля. Экранирование заменяет их безобидной формой вроде «%3B». Оно необходимо, но защищает только текст до шифрования, а не шифртекст.",
     "match": "служебн\\p{L}* символ\\p{L}*|экранир\\p{L}*|фильтр\\p{L}*"
    }
+  },
+  "padding-oracle": {
+   "en": {
+    "term": "Padding oracle",
+    "text": "A server that reveals, in any way, whether a decrypted message had valid padding. It sounds harmless, but with CBC that single yes/no answer lets an attacker decrypt any message byte by byte without the key: they keep changing the previous block until the server says “valid”, and each “valid” gives away one byte.",
+    "match": "padding oracles?"
+   },
+   "ru": {
+    "term": "Padding oracle (оракул дополнения)",
+    "text": "Сервер, который любым способом выдаёт, корректным ли было дополнение расшифрованного сообщения. Звучит безобидно, но в режиме CBC этого ответа «да/нет» хватает, чтобы расшифровать любое сообщение байт за байтом без ключа: атакующий меняет предыдущий блок, пока сервер не скажет «корректно», и каждое «корректно» выдаёт один байт.",
+    "match": "padding oracle|оракул\\p{L}* дополнения"
+   }
+  },
+  "side-channel": {
+   "en": {
+    "term": "Side channel",
+    "text": "Information that leaks not through the data a system is meant to return, but through how it behaves: a different error message, a longer response time, power consumption. The cipher itself may be perfect; the leak is in the code around it. An attacker who can observe such a difference many times can often rebuild the secret from it.",
+    "match": "side[- ]channels?(?: leaks?)?"
+   },
+   "ru": {
+    "term": "Побочный канал",
+    "text": "Информация, которая утекает не через данные, которые система должна возвращать, а через её поведение: другое сообщение об ошибке, более долгий ответ, потребление энергии. Сам шифр может быть безупречным — течёт код вокруг него. Если атакующий может наблюдать такое различие много раз, по нему часто удаётся восстановить секрет.",
+    "match": "побочн\\p{L}* канал\\p{L}*"
+   }
+  },
+  "stream-cipher": {
+   "en": {
+    "term": "Stream cipher",
+    "text": "A cipher that turns a key into a long sequence of random-looking bytes and XORs it with the message, byte by byte. It needs no padding, and the ciphertext is exactly as long as the message. Its safety rests entirely on that sequence never being used twice and never being predictable.",
+    "match": "stream ciphers?"
+   },
+   "ru": {
+    "term": "Потоковый шифр",
+    "text": "Шифр, который превращает ключ в длинную последовательность байтов, похожих на случайные, и складывает её по XOR с сообщением, байт за байтом. Ему не нужно дополнение, а шифртекст получается ровно той же длины, что и сообщение. Вся его надёжность держится на том, что эта последовательность не используется дважды и её нельзя предсказать.",
+    "match": "потоков\\p{L}* шифр\\p{L}*"
+   }
+  },
+  "keystream": {
+   "en": {
+    "term": "Keystream",
+    "text": "The sequence of bytes a stream cipher produces from the key and XORs with the message. Whoever knows the keystream can read the message without knowing the key. And since ciphertext XOR plaintext equals keystream, knowing a piece of the plaintext reveals the matching piece of the keystream.",
+    "match": "keystreams?"
+   },
+   "ru": {
+    "term": "Гамма (keystream)",
+    "text": "Последовательность байтов, которую потоковый шифр вырабатывает из ключа и складывает по XOR с сообщением. Кто знает гамму, читает сообщение и без ключа. А поскольку шифртекст XOR открытый текст равно гамме, известный кусок текста выдаёт соответствующий кусок гаммы.",
+    "match": "гамм\\p{L}*|keystream"
+   }
+  },
+  "ctr": {
+   "en": {
+    "term": "CTR (counter mode)",
+    "text": "A way to use a block cipher as a stream cipher. Instead of the message, it encrypts the numbers 0, 1, 2… combined with a nonce, and uses the results as the keystream. Blocks can be computed in any order, no padding is needed, and decryption is the same operation as encryption.",
+    "match": "CTR(?: mode)?|counter mode"
+   },
+   "ru": {
+    "term": "CTR (режим счётчика)",
+    "text": "Способ использовать блочный шифр как потоковый. Шифруется не сообщение, а числа 0, 1, 2…, соединённые с nonce, и результаты служат гаммой. Блоки можно вычислять в любом порядке, дополнение не нужно, а расшифрование — та же операция, что и шифрование.",
+    "match": "режим\\p{L}* CTR|CTR|режим\\p{L}* счётчика"
+   }
+  },
+  "nonce": {
+   "en": {
+    "term": "Nonce",
+    "text": "A “number used once”: a value that must be different for every message encrypted with the same key. In ciphers such as CTR it does not have to be secret, only never repeated; it plays the same role as an IV and makes the same key produce a different keystream each time. (The per-signature nonce in DSA and ECDSA is a different thing: it must be secret as well.)",
+    "match": "nonces?"
+   },
+   "ru": {
+    "term": "Nonce (одноразовое число)",
+    "text": "«Number used once» — значение, которое должно быть разным для каждого сообщения, зашифрованного одним ключом. В шифрах вроде CTR секретным оно быть не обязано, главное — никогда не повторяться; роль у него та же, что у IV: благодаря ему один и тот же ключ каждый раз даёт другую гамму. (Nonce в подписях DSA и ECDSA — другое дело: он обязан быть ещё и секретным.)",
+    "match": "nonce"
+   }
+  },
+  "nonce-reuse": {
+   "en": {
+    "term": "Nonce reuse (keystream reuse)",
+    "text": "What happens when two messages are encrypted with the same key and the same nonce: both are XORed with the same keystream. XOR the two ciphertexts and the keystream cancels out, leaving the XOR of two plaintexts. With many such messages every byte position becomes a single-byte XOR cipher that letter statistics can break.",
+    "match": "fixed[- ]nonce|same keystream|nonce reuse|reusing a nonce|same nonce"
+   },
+   "ru": {
+    "term": "Повторное использование nonce (и гаммы)",
+    "text": "Что бывает, когда два сообщения зашифрованы одним ключом и одним nonce: оба сложены по XOR с одной и той же гаммой. XOR двух шифртекстов убирает гамму и оставляет XOR двух открытых текстов. А если таких сообщений много, каждая позиция байта становится шифром XOR с одним байтом, который ломается статистикой букв.",
+    "match": "фиксированн\\p{L}* nonce|одной и той же гаммой|одна и та же гамма|повторн\\p{L}* использовани\\p{L}* nonce|одним и тем же nonce"
+   }
+  },
+  "prng": {
+   "en": {
+    "term": "Pseudorandom number generator (PRNG)",
+    "text": "A program that produces numbers that look random but are computed by a fixed formula from an internal state. Start it from the same state and it will repeat the same sequence exactly. That is fine for games and simulations, and dangerous when the numbers are supposed to be secret.",
+    "match": "PRNGs?|RNGs?|random number generators?|generators?"
+   },
+   "ru": {
+    "term": "Генератор псевдослучайных чисел (ГПСЧ)",
+    "text": "Программа, выдающая числа, которые выглядят случайными, но вычисляются по фиксированной формуле из внутреннего состояния. Запустите её из того же состояния — и она в точности повторит ту же последовательность. Для игр и моделирования это нормально, а когда числа должны быть секретом — опасно.",
+    "match": "ГПСЧ|генератор\\p{L}* (?:псевдо)?случайных чисел|генератор\\p{L}*"
+   }
+  },
+  "seed": {
+   "en": {
+    "term": "Seed",
+    "text": "The starting number from which a pseudorandom generator builds its state. The same seed always gives the same sequence, so whoever knows or can guess the seed knows every “random” number that follows. A seed taken from the clock is easy to guess: there are only so many seconds in a day.",
+    "match": "fixed[- ]seed|seed(?:s|ed|ing)?"
+   },
+   "ru": {
+    "term": "Начальное значение (seed)",
+    "text": "Число, из которого генератор псевдослучайных чисел строит своё состояние. Один и тот же seed всегда даёт одну и ту же последовательность, поэтому тот, кто знает или может угадать seed, знает все последующие «случайные» числа. Seed, взятый с часов, угадать легко: секунд в сутках не так уж много.",
+    "match": "начальн\\p{L}* значени\\p{L}*(?: \\(seed\\))?|seed"
+   }
+  },
+  "mersenne-twister": {
+   "en": {
+    "term": "Mersenne Twister (MT19937)",
+    "text": "The most widely used general-purpose pseudorandom generator; many languages use it behind their standard random functions. It keeps a state of 624 32-bit numbers and has an enormous period of 2¹⁹⁹³⁷−1. It is fast and statistically good, but it was never designed to keep secrets: 624 outputs in a row are enough to predict all the rest.",
+    "match": "MT19937|Mersenne Twister"
+   },
+   "ru": {
+    "term": "Вихрь Мерсенна (MT19937)",
+    "text": "Самый распространённый генератор псевдослучайных чисел общего назначения; во многих языках он стоит за стандартными функциями случайных чисел. Его состояние — 624 32-битных числа, а период огромен: 2¹⁹⁹³⁷−1. Он быстрый и статистически хороший, но хранить секреты его никто не учил: 624 выходов подряд достаточно, чтобы предсказать все остальные.",
+    "match": "MT19937|вихр\\p{L}* Мерсенна"
+   }
+  },
+  "tempering": {
+   "en": {
+    "term": "Tempering",
+    "text": "The last step of the Mersenne Twister: before a number from the internal state is handed out, its bits are mixed by a few shifts and XORs so that the output looks more evenly random. The mixing loses no information, so it can be undone exactly (“untempering”), turning an output back into the state number it came from.",
+    "match": "untemper(?:ing|ed)?|temper(?:ing|ed)?"
+   },
+   "ru": {
+    "term": "Закалка (tempering)",
+    "text": "Последний шаг вихря Мерсенна: перед тем как выдать число из внутреннего состояния, его биты перемешиваются несколькими сдвигами и XOR, чтобы выход выглядел более равномерно случайным. Информация при этом не теряется, поэтому преобразование можно в точности отменить («untemper») и превратить выход обратно в число из состояния.",
+    "match": "закалк\\p{L}*|закалённ\\p{L}*|tempering|untemper"
+   }
+  },
+  "state-recovery": {
+   "en": {
+    "term": "State recovery (cloning a generator)",
+    "text": "Rebuilding the internal state of a pseudorandom generator from the numbers it has produced. Once the state is known, a copy of the generator gives exactly the same future outputs as the original — every “random” number can be predicted in advance.",
+    "match": "internal state|state recovery|clon(?:e|es|ed|ing)"
+   },
+   "ru": {
+    "term": "Восстановление состояния (клонирование генератора)",
+    "text": "Восстановление внутреннего состояния генератора псевдослучайных чисел по числам, которые он уже выдал. Когда состояние известно, копия генератора выдаёт ровно те же будущие числа, что и оригинал, — каждое «случайное» число можно предсказать заранее.",
+    "match": "внутренн\\p{L}* состояни\\p{L}*|восстановлени\\p{L}* состояния|клонировани\\p{L}*"
+   }
+  },
+  "csprng": {
+   "en": {
+    "term": "Cryptographically secure generator (CSPRNG)",
+    "text": "A random number generator built so that seeing any amount of its output does not help to guess the next number or to work out its internal state. Operating systems provide one, fed by unpredictable physical events. Keys, tokens and nonces must come from such a generator; an ordinary one like the Mersenne Twister is predictable.",
+    "match": "cryptographically secure(?: generators?)?|CSPRNGs?|proper random source"
+   },
+   "ru": {
+    "term": "Криптостойкий генератор (CSPRNG)",
+    "text": "Генератор случайных чисел, устроенный так, что сколько бы его выходов ни увидел атакующий, это не помогает ни угадать следующее число, ни вычислить внутреннее состояние. Такой генератор есть в операционной системе, и питается он непредсказуемыми физическими событиями. Ключи, токены и nonce должны браться из него; обычный генератор вроде вихря Мерсенна предсказуем.",
+    "match": "криптостойк\\p{L}* (?:генератор\\p{L}*|ГПСЧ)|CSPRNG|настоящ\\p{L}* источник\\p{L}* случайности"
+   }
+  },
+  "random-access": {
+   "en": {
+    "term": "Random access (seek)",
+    "text": "Reading or rewriting a piece in the middle of the data without processing everything before it — like jumping to a page of a book. CTR allows it: the keystream for byte N can be computed directly from the key, the nonce and N. Reading this way is harmless. Rewriting is not: the new bytes are encrypted with the same keystream as the old ones.",
+    "match": "random[- ]access(?: read/write)?|seek(?:able|ing)?(?: forward)?"
+   },
+   "ru": {
+    "term": "Произвольный доступ (seek, «перемотка»)",
+    "text": "Чтение или перезапись куска в середине данных без обработки всего, что стоит перед ним, — как открыть книгу сразу на нужной странице. CTR это позволяет: гамму для байта N можно вычислить прямо из ключа, nonce и числа N. Читать так безопасно. Перезаписывать — нет: новые байты шифруются той же гаммой, что и старые.",
+    "match": "произвольн\\p{L}* доступ\\p{L}*|перем[оа]т\\p{L}*|seek"
+   }
+  },
+  "hash-function": {
+   "en": {
+    "term": "Hash function",
+    "text": "A function that turns data of any length into a short value of fixed length — a hash, or digest — for example 20 bytes. The same data always gives the same hash, and a change of a single bit changes the hash beyond recognition. For a cryptographic hash it must also be infeasible to find data for a given hash or two different inputs with the same hash. A hash has no key: anyone can compute it.",
+    "match": "hash functions?|hash(?:es|ed|ing)?|digests?"
+   },
+   "ru": {
+    "term": "Хеш-функция",
+    "text": "Функция, которая превращает данные любой длины в короткое значение фиксированной длины — хеш, например 20 байт. Одни и те же данные всегда дают один и тот же хеш, а изменение одного бита меняет хеш до неузнаваемости. От криптографической хеш-функции требуется ещё, чтобы было практически невозможно подобрать данные под заданный хеш или найти два разных входа с одинаковым хешем. Ключа у хеша нет: вычислить его может кто угодно.",
+    "match": "хеш-функци\\p{L}*|захешир\\p{L}*|хеш\\p{L}*"
+   }
+  },
+  "sha1": {
+   "en": {
+    "term": "SHA-1",
+    "text": "A hash function from 1995 with a 160-bit (20-byte) result. It reads the message in 64-byte blocks and keeps its state in five 32-bit registers; the hash is those registers written out at the end. Two different files with the same SHA-1 were produced in 2017, so it is no longer used for new systems. The attacks in these challenges rely on something else — on how it is built and how it is used.",
+    "match": "SHA-?1"
+   },
+   "ru": {
+    "term": "SHA-1",
+    "text": "Хеш-функция 1995 года с результатом в 160 бит (20 байт). Она читает сообщение блоками по 64 байта и хранит состояние в пяти 32-битных регистрах; хеш — это регистры, выписанные в конце. В 2017 году были построены два разных файла с одинаковым SHA-1, поэтому в новых системах её не используют. Атаки в этих челленджах опираются на другое — на то, как она устроена и как её применяют.",
+    "match": "SHA-?1"
+   }
+  },
+  "md4": {
+   "en": {
+    "term": "MD4",
+    "text": "A hash function from 1990 with a 128-bit (16-byte) result, an ancestor of MD5 and SHA-1. It is built the same way — 64-byte blocks and a few 32-bit registers, four here — but writes numbers least significant byte first. MD4 has long been broken: two inputs with the same hash can be found almost instantly.",
+    "match": "MD4"
+   },
+   "ru": {
+    "term": "MD4",
+    "text": "Хеш-функция 1990 года с результатом в 128 бит (16 байт), предок MD5 и SHA-1. Устроена так же — блоки по 64 байта и несколько 32-битных регистров, здесь их четыре, — но записывает числа младшим байтом вперёд. MD4 давно взломана: два входа с одинаковым хешем находятся почти мгновенно.",
+    "match": "MD4"
+   }
+  },
+  "secret-prefix-mac": {
+   "en": {
+    "term": "Secret-prefix MAC",
+    "text": "The simplest way to make a keyed checksum out of a hash function: put the secret key in front of the message and hash both, tag = hash(key ‖ message). Without the key nobody can compute the tag for a new message from scratch. With SHA-1, MD4 and similar hashes the scheme is still broken: a valid tag for one message lets anyone compute a valid tag for that message with more text appended.",
+    "match": "secret-prefix(?: SHA-?1)? MACs?|secret-prefix"
+   },
+   "ru": {
+    "term": "MAC с секретным префиксом",
+    "text": "Самый простой способ сделать из хеш-функции контрольную сумму с ключом: поставить секретный ключ перед сообщением и захешировать их вместе, метка = hash(ключ ‖ сообщение). Без ключа никто не вычислит метку для нового сообщения с нуля. Но с SHA-1, MD4 и похожими хешами схема всё равно сломана: верная метка одного сообщения позволяет кому угодно вычислить верную метку для того же сообщения с дописанным в конец текстом.",
+    "match": "MAC (?:на SHA-?1 )?с секретным префиксом|секретн\\p{L}* префикс\\p{L}*"
+   }
+  },
+  "merkle-damgard": {
+   "en": {
+    "term": "Merkle–Damgård construction",
+    "text": "The design behind MD4, MD5, SHA-1 and SHA-2. The message is padded (a 0x80 byte, zeros, then the message length) and cut into blocks; a small internal state is updated with each block in turn, and the state after the last block is the hash. It is simple and fast, but it has a side effect: knowing the hash means knowing the state, so anyone can continue hashing from that point.",
+    "match": "Merkle[–-]Damg[aå]rd(?: construction)?|MD padding"
+   },
+   "ru": {
+    "term": "Конструкция Меркла — Дамгора",
+    "text": "Схема, по которой построены MD4, MD5, SHA-1 и SHA-2. Сообщение дополняется (байт 0x80, нули, затем длина сообщения) и режется на блоки; небольшое внутреннее состояние обновляется каждым блоком по очереди, и состояние после последнего блока объявляется хешем. Это просто и быстро, но есть побочный эффект: кто знает хеш, тот знает состояние и может продолжить хеширование с этого места.",
+    "match": "(?:конструкци\\p{L}* )?Меркла\\s?[—–-]\\s?Дамг[оа]рда|MD-дополнени\\p{L}*"
+   }
+  },
+  "length-extension": {
+   "en": {
+    "term": "Length extension attack",
+    "text": "An attack on tags of the form hash(key ‖ message). The attacker takes a valid tag, loads it into the hash function as its internal state and hashes some extra text. The result is a valid tag for the original message followed by that text — computed without the key. The only thing to guess is the key's length. HMAC is not vulnerable to it.",
+    "match": "length[- ]extension(?: attacks?)?"
+   },
+   "ru": {
+    "term": "Атака удлинением сообщения (length extension)",
+    "text": "Атака на метки вида hash(ключ ‖ сообщение). Атакующий берёт верную метку, загружает её в хеш-функцию как внутреннее состояние и хеширует дополнительный текст. Получается верная метка для исходного сообщения с этим текстом в конце — вычисленная без ключа. Угадывать приходится только длину ключа. HMAC этой атаке не подвержен.",
+    "match": "атак\\p{L}* удлинением(?: сообщения)?|удлинени\\p{L}* сообщения|length extension"
+   }
+  },
+  "glue-padding": {
+   "en": {
+    "term": "Glue padding",
+    "text": "Before hashing, SHA-1 and MD4 append padding to the message: a 0x80 byte, zeros, and the message length in bits. This is a different padding from the PKCS#7 of block ciphers. In a length extension attack the padding that the server's hash added must be written out explicitly in the middle of the forged message, between the original text and the appended text — it “glues” the two together. It depends on the length of the secret key, which is why that length has to be guessed.",
+    "match": "glue padding|that padding"
+   },
+   "ru": {
+    "term": "Склеивающее дополнение (glue padding)",
+    "text": "Перед хешированием SHA-1 и MD4 дописывают к сообщению дополнение: байт 0x80, нули и длину сообщения в битах. Это не то дополнение, что PKCS#7 у блочных шифров. В атаке удлинением дополнение, которое добавил хеш на сервере, приходится явно вписать в середину поддельного сообщения, между исходным и дописанным текстом, — оно их «склеивает». Оно зависит от длины секретного ключа, поэтому её приходится угадывать.",
+    "match": "склеивающ\\p{L}* дополнени\\p{L}*|это дополнение|склейк\\p{L}*"
+   }
+  },
+  "hmac": {
+   "en": {
+    "term": "HMAC",
+    "text": "The standard way to build a MAC from a hash function. The message is hashed together with the key, and then the result is hashed together with the key once more: hash(key₂ ‖ hash(key₁ ‖ message)), where key₁ and key₂ are the same key XORed with two different constants. The outer hash hides the internal state of the inner one, so the tag cannot be extended. HMAC stays safe even with hash functions that have other weaknesses.",
+    "match": "HMAC(?:-SHA-?1)?s?"
+   },
+   "ru": {
+    "term": "HMAC",
+    "text": "Стандартный способ построить MAC из хеш-функции. Сообщение хешируется вместе с ключом, а затем результат ещё раз хешируется вместе с ключом: hash(ключ₂ ‖ hash(ключ₁ ‖ сообщение)), где ключ₁ и ключ₂ — один и тот же ключ, сложенный по XOR с двумя разными константами. Внешний хеш скрывает внутреннее состояние внутреннего, поэтому метку нельзя продолжить. HMAC остаётся надёжным даже с хеш-функциями, у которых есть другие слабости.",
+    "match": "HMAC(?:-SHA-?1)?"
+   }
+  },
+  "timing-attack": {
+   "en": {
+    "term": "Timing attack",
+    "text": "A side-channel attack that measures how long an operation takes. If the time depends on a secret — for example, a comparison stops at the first wrong byte — then by trying inputs and watching the clock the attacker learns the secret piece by piece. A single measurement is noisy; repeating it many times and adding up the results brings even a tiny difference out of the noise.",
+    "match": "timing (?:attacks?|leaks?)"
+   },
+   "ru": {
+    "term": "Атака по времени",
+    "text": "Атака по побочному каналу, в которой измеряется, сколько длится операция. Если время зависит от секрета — например, сравнение останавливается на первом неверном байте, — то, подбирая входы и глядя на часы, атакующий узнаёт секрет по частям. Одно измерение зашумлено; если повторить его много раз и сложить результаты, из шума проступает даже крошечная разница.",
+    "match": "атак\\p{L}* по времени|утечк\\p{L}* по времени"
+   }
+  },
+  "constant-time": {
+   "en": {
+    "term": "Constant-time comparison (and early exit)",
+    "text": "The ordinary way to compare two strings is to go byte by byte and stop at the first difference — an early exit. It is fast, and it tells an observer with a stopwatch how many leading bytes matched. A constant-time comparison always looks at every byte and combines the differences without branching, so its duration says nothing about the data. Secret values such as MACs must be compared this way.",
+    "match": "constant[- ]time(?: comparison)?|in constant time|early[- ]exit"
+   },
+   "ru": {
+    "term": "Сравнение за постоянное время (и ранний выход)",
+    "text": "Обычный способ сравнить две строки — идти по байтам и остановиться на первом различии, это ранний выход. Так быстрее, но наблюдателю с секундомером это сообщает, сколько начальных байтов совпало. Сравнение за постоянное время всегда просматривает все байты и накапливает различия без ветвлений, поэтому его длительность ничего не говорит о данных. Секретные значения, например MAC, нужно сравнивать именно так.",
+    "match": "сравнени\\p{L}* за постоянное время|за постоянное время|ранн\\p{L}* выход\\p{L}*"
+   }
+  },
+  "public-key-crypto": {
+   "en": {
+    "term": "Public-key cryptography",
+    "text": "Cryptography in which the two sides do not need a secret agreed in advance. Each side has something it can publish and something it keeps to itself, and the mathematics makes it easy to go from the private part to the public one and practically impossible to go back. It lets strangers agree on a key or exchange messages over a channel anyone can listen to. Everything before this set (AES, CTR, MACs) assumed that both sides already shared a key.",
+    "match": "public[- ]key crypto(?:graphy)?|asymmetric crypto(?:graphy)?"
+   },
+   "ru": {
+    "term": "Криптография с открытым ключом",
+    "text": "Криптография, в которой сторонам не нужен заранее согласованный секрет. У каждой стороны есть то, что можно опубликовать, и то, что она держит при себе, а математика устроена так, что от закрытой части к открытой перейти легко, а обратно — практически невозможно. Это позволяет незнакомым людям договориться о ключе или обменяться сообщениями по каналу, который может слушать кто угодно. Всё, что было до этого набора (AES, CTR, MAC), предполагало, что общий ключ у сторон уже есть.",
+    "match": "криптографи\\p{L}* с открытым ключом|асимметричн\\p{L}* криптографи\\p{L}*"
+   }
+  },
+  "key-pair": {
+   "en": {
+    "term": "Public and private key",
+    "text": "Two numbers that belong together. The public key can be given to anyone; the private key never leaves its owner. What is done with one can only be undone or completed with the other: in RSA anyone encrypts with the public key and only the owner decrypts; in Diffie–Hellman each side publishes a public value and combines the other side's value with its own secret. Security rests on the fact that the private key cannot be computed from the public one in any reasonable time.",
+    "match": "public keys?|private keys?|pubkeys?"
+   },
+   "ru": {
+    "term": "Открытый и закрытый ключ",
+    "text": "Два числа, составляющие пару. Открытый ключ можно дать кому угодно; закрытый никогда не покидает владельца. То, что сделано одним, можно отменить или завершить только другим: в RSA шифрует любой, у кого есть открытый ключ, а расшифровывает только владелец; в обмене Диффи — Хеллмана каждая сторона публикует открытое значение и соединяет чужое значение со своим секретом. Стойкость держится на том, что закрытый ключ нельзя вычислить из открытого за разумное время.",
+    "match": "открыт\\p{L}* ключ\\p{L}*|закрыт\\p{L}* ключ\\p{L}*"
+   }
+  },
+  "diffie-hellman": {
+   "en": {
+    "term": "Diffie–Hellman key exchange",
+    "text": "A way for two sides to arrive at the same secret number while talking in the open. They agree on a prime p and a base g. Each picks a secret exponent and sends g raised to it modulo p. Each then raises what it received to its own secret, and both get the same result. A listener sees both public values but cannot combine them into the secret. The exchange does not tell you who is on the other end, which is why it must be combined with authentication.",
+    "match": "Diffie[- –]Hellman(?: key exchange)?|DH"
+   },
+   "ru": {
+    "term": "Обмен ключами Диффи — Хеллмана",
+    "text": "Способ, которым две стороны получают одно и то же секретное число, переговариваясь в открытую. Они договариваются о простом числе p и основании g. Каждая выбирает секретный показатель и отправляет g в этой степени по модулю p. Затем каждая возводит полученное число в степень своего секрета — и результат у обеих одинаков. Подслушивающий видит оба открытых значения, но соединить их в секрет не может. Обмен не говорит, кто находится на другом конце, поэтому его нужно сочетать с аутентификацией.",
+    "match": "обмен\\p{L}* (?:ключами )?Диффи\\s*[—–-]\\s*Хеллмана|Диффи\\s*[—–-]\\s*Хеллман\\p{L}*|DH"
+   }
+  },
+  "modular-arithmetic": {
+   "en": {
+    "term": "Modular arithmetic",
+    "text": "Arithmetic with remainders, like a clock: after 12 comes 1 again. “a mod n” is the remainder left when a is divided by n, so every result stays between 0 and n − 1. Addition and multiplication still behave as usual, but numbers never grow beyond n. Nearly all public-key cryptography is ordinary arithmetic done modulo a very large number.",
+    "match": "modular arithmetic|modulo|modulus|moduli"
+   },
+   "ru": {
+    "term": "Модульная арифметика (арифметика остатков)",
+    "text": "Арифметика с остатками, как на циферблате: после 12 снова идёт 1. «a mod n» — это остаток от деления a на n, поэтому любой результат лежит между 0 и n − 1. Сложение и умножение ведут себя как обычно, но числа никогда не становятся больше n. Почти вся криптография с открытым ключом — это обычная арифметика по модулю очень большого числа.",
+    "match": "модульн\\p{L}* арифметик\\p{L}*|арифметик\\p{L}* остатков|по модулю"
+   }
+  },
+  "modexp": {
+   "en": {
+    "term": "Modular exponentiation",
+    "text": "Raising a number to a power and keeping only the remainder modulo n: g^a mod n. Done naively, the power would have more digits than there are atoms in the universe, so the remainder is taken after every multiplication, and repeated squaring keeps the number of multiplications small (a 1536-bit exponent needs a few thousand of them, not 2¹⁵³⁶). It is the workhorse of Diffie–Hellman, SRP and RSA: easy to compute, hard to undo.",
+    "match": "modular exponentiations?|modexp"
+   },
+   "ru": {
+    "term": "Модульное возведение в степень",
+    "text": "Возведение числа в степень с сохранением только остатка по модулю n: g^a mod n. Если считать в лоб, у степени было бы больше цифр, чем атомов во Вселенной, поэтому остаток берётся после каждого умножения, а повторное возведение в квадрат делает число умножений небольшим (для показателя в 1536 бит их нужно несколько тысяч, а не 2¹⁵³⁶). На этой операции держатся Диффи — Хеллман, SRP и RSA: вычислить её легко, обратить трудно.",
+    "match": "модульн\\p{L}* возведени\\p{L}* в степень|modexp"
+   }
+  },
+  "discrete-log": {
+   "en": {
+    "term": "Discrete logarithm",
+    "text": "The reverse of modular exponentiation: given g, p and the result A = g^a mod p, find the exponent a. For small numbers you simply try every exponent. For well-chosen numbers of a thousand bits or more, no known method finishes in any practical time. Diffie–Hellman and SRP are safe only as long as this problem stays hard.",
+    "match": "discrete logarithms?(?: problem)?|discrete logs?"
+   },
+   "ru": {
+    "term": "Дискретный логарифм",
+    "text": "Операция, обратная модульному возведению в степень: по g, p и результату A = g^a mod p найти показатель a. Для маленьких чисел достаточно перебрать все показатели. Для правильно выбранных чисел в тысячу бит и больше ни один известный метод не заканчивает работу за практически достижимое время. Диффи — Хеллман и SRP надёжны, только пока эта задача остаётся трудной.",
+    "match": "(?:задач\\p{L}* )?дискретн\\p{L}* логарифм\\p{L}*"
+   }
+  },
+  "group-generator": {
+   "en": {
+    "term": "Group and generator",
+    "text": "In Diffie–Hellman the “group” is the set of numbers you can reach by multiplying modulo a prime p, and the generator g is the starting number whose powers are used as public values. A good g produces a huge number of different powers, so the shared secret could be almost anything. A bad one produces very few: the powers of 1 are all 1, the powers of p are all 0, and the powers of p − 1 are only 1 and p − 1. Then the secret is easy to name. This is why p and g are taken from published, vetted parameters and not accepted from the other side unchecked.",
+    "match": "negotiated groups?|(?:static )?DH groups?|group generators?|malicious generators?|generator g"
+   },
+   "ru": {
+    "term": "Группа и порождающий элемент (генератор)",
+    "text": "В обмене Диффи — Хеллмана «группа» — это множество чисел, до которых можно добраться умножением по модулю простого p, а порождающий элемент g — исходное число, степени которого служат открытыми значениями. Хорошее g даёт огромное количество разных степеней, так что общий секрет может оказаться почти любым. Плохое даёт очень мало: все степени 1 равны 1, все степени p равны 0, а степени p − 1 — это только 1 и p − 1. Тогда секрет легко назвать. Поэтому p и g берут из опубликованных, проверенных параметров, а не принимают от другой стороны без проверки.",
+    "match": "порождающ\\p{L}* элемент\\p{L}*|(?:постоянн\\p{L}* )?групп\\p{L}* DH|согласован\\p{L}* групп\\p{L}*"
+   }
+  },
+  "mitm": {
+   "en": {
+    "term": "Man-in-the-middle (MITM)",
+    "text": "An attacker who sits on the line between two parties, receives everything each one sends and decides what the other one gets: pass it on, change it or replace it. Each side believes it is talking directly to the other. Encryption alone does not prevent this if the attacker can interfere while the keys are being agreed; the sides also need a way to check whom they agreed the key with.",
+    "match": "MITM(?: attack(?:er)?)?|man[- ]in[- ]the[- ]middle(?: attack)?"
+   },
+   "ru": {
+    "term": "Атака посредника (MITM, «человек посередине»)",
+    "text": "Атакующий, который находится на линии между двумя сторонами, получает всё, что каждая отправляет, и решает, что дойдёт до другой: передать как есть, изменить или подменить. Каждая сторона уверена, что говорит напрямую с другой. Одно шифрование от этого не спасает, если атакующий может вмешаться, пока стороны договариваются о ключах; им нужен ещё и способ проверить, с кем именно ключ согласован.",
+    "match": "MITM(?:-атак\\p{L}*)?|атак\\p{L}* посредника|человек\\p{L}* посередине"
+   }
+  },
+  "key-derivation": {
+   "en": {
+    "term": "Key derivation",
+    "text": "Turning a shared secret into a key of the right size and shape. The number produced by a key exchange is too long and too structured to be used as an AES key directly, so it is passed through a hash function and the needed number of bytes is taken — here SHA-1 of the secret, cut to 16 bytes. Whoever knows the secret gets the same key; whoever does not, learns nothing from the key about the secret.",
+    "match": "key derivation|key material|session keys?"
+   },
+   "ru": {
+    "term": "Вывод ключа",
+    "text": "Превращение общего секрета в ключ нужного размера и вида. Число, полученное при обмене ключами, слишком длинное и слишком «правильное», чтобы прямо служить ключом AES, поэтому его пропускают через хеш-функцию и берут нужное количество байтов — здесь это SHA-1 от секрета, обрезанный до 16 байт. Тот, кто знает секрет, получит тот же ключ; тот, кто не знает, ничего не узнает о секрете по ключу.",
+    "match": "вывод\\p{L}* ключа|ключев\\p{L}* материал\\p{L}*|сеансов\\p{L}* ключ\\p{L}*"
+   }
+  },
+  "authentication": {
+   "en": {
+    "term": "Authentication",
+    "text": "Making sure who is on the other end — that the server is the real server, or that the person logging in knows the password. It is a different goal from secrecy: a conversation can be perfectly encrypted and still be held with the wrong party. An “authentication bypass” is a flaw that lets someone in without the proof that was supposed to be required.",
+    "match": "authentication|authenticated|auth bypass"
+   },
+   "ru": {
+    "term": "Аутентификация",
+    "text": "Проверка того, кто находится на другом конце: что сервер — настоящий или что входящий знает пароль. Это другая цель, нежели секретность: разговор может быть безупречно зашифрован и при этом вестись не с тем собеседником. «Обход аутентификации» — изъян, который пускает внутрь без доказательства, которое должно было требоваться.",
+    "match": "обход\\p{L}* аутентификации|аутентификаци\\p{L}*"
+   }
+  },
+  "srp": {
+   "en": {
+    "term": "SRP (Secure Remote Password)",
+    "text": "A login protocol in which the password is never sent and never stored on the server. Client and server run a Diffie–Hellman-like exchange with the password mixed in; if the client's password matches what the server has on record, both end up with the same secret, and they prove that to each other. Someone listening learns nothing they could use to test password guesses, and someone who steals the server's database gets no ready-to-use passwords. Protocols of this kind are called password-authenticated key exchange (PAKE).",
+    "match": "SRP|Secure Remote Password|password-authenticated key exchange|PAKE"
+   },
+   "ru": {
+    "term": "SRP (Secure Remote Password)",
+    "text": "Протокол входа, в котором пароль никогда не передаётся и не хранится на сервере. Клиент и сервер проводят обмен, похожий на Диффи — Хеллмана, в который подмешан пароль; если пароль клиента соответствует записи на сервере, у обоих получается один и тот же секрет, и они доказывают это друг другу. Подслушивающий не получает ничего, на чём можно проверять догадки о пароле, а укравший базу сервера не получает готовых паролей. Такие протоколы называют обменом ключами с аутентификацией по паролю (PAKE).",
+    "match": "SRP|PAKE"
+   }
+  },
+  "salt": {
+   "en": {
+    "term": "Salt",
+    "text": "A random value, different for every user, that is hashed together with the password. It is not secret. Its job is to make equal passwords produce different stored values and to make tables of precomputed password hashes useless: an attacker has to start over for every user. A salt does not make a weak password strong — each individual password can still be guessed.",
+    "match": "salts?"
+   },
+   "ru": {
+    "term": "Соль",
+    "text": "Случайное значение, своё для каждого пользователя, которое хешируется вместе с паролем. Оно не секретно. Его задача — чтобы одинаковые пароли давали разные сохранённые значения и чтобы заранее посчитанные таблицы хешей паролей стали бесполезны: атакующему приходится начинать заново для каждого пользователя. Соль не делает слабый пароль сильным — каждый отдельный пароль по-прежнему можно подобрать.",
+    "match": "сол(?:ь|и|ью)|salt"
+   }
+  },
+  "verifier": {
+   "en": {
+    "term": "Verifier",
+    "text": "What an SRP server stores in place of the password: the number v = g^x mod N, where x is a hash of the salt and the password. The server can use v to check a login, but v cannot be typed in as a password, and getting the password back out of it means guessing candidates one by one. The point is that a stolen database should not immediately give access to the accounts.",
+    "match": "verifiers?|password-equivalent"
+   },
+   "ru": {
+    "term": "Верификатор",
+    "text": "То, что сервер SRP хранит вместо пароля: число v = g^x mod N, где x — хеш от соли и пароля. С помощью v сервер может проверить вход, но ввести v вместо пароля нельзя, а чтобы получить из него пароль, придётся перебирать кандидатов по одному. Смысл в том, чтобы украденная база не давала немедленного доступа к учётным записям.",
+    "match": "верификатор\\p{L}*|эквивалент\\p{L}* пароля"
+   }
+  },
+  "dictionary-attack": {
+   "en": {
+    "term": "Offline dictionary attack",
+    "text": "Guessing a password by trying a list of likely ones — common words, names, leaked passwords — instead of all possible strings. “Offline” means the attacker holds some value that depends on the password and can test each guess on their own computer, as fast as the hardware allows, with no server to slow them down or lock the account. People pick predictable passwords, so such lists succeed surprisingly often.",
+    "match": "(?:offline )?dictionary attacks?|dictionary scan|offline guess(?:es|ing)?"
+   },
+   "ru": {
+    "term": "Офлайн-атака по словарю",
+    "text": "Подбор пароля по списку вероятных вариантов — частых слов, имён, утёкших паролей — вместо перебора всех возможных строк. «Офлайн» означает, что у атакующего есть значение, зависящее от пароля, и каждую догадку он проверяет на своём компьютере с той скоростью, какую даёт железо: нет сервера, который замедлит его или заблокирует учётную запись. Люди выбирают предсказуемые пароли, поэтому такие списки срабатывают на удивление часто.",
+    "match": "(?:офлайн-)?атак\\p{L}* по словарю|перебор\\p{L}* (?:по )?словар\\p{L}*"
+   }
+  },
+  "rsa": {
+   "en": {
+    "term": "RSA",
+    "text": "The best-known public-key cipher. The owner picks two large secret primes and publishes their product n together with an exponent e. Anyone can encrypt a number m as m^e mod n. Decrypting needs a second exponent d, which is easy to compute if you know the two primes and practically impossible if you only know n — because nobody knows how to split a large n back into its prime factors quickly.",
+    "match": "RSA"
+   },
+   "ru": {
+    "term": "RSA",
+    "text": "Самый известный шифр с открытым ключом. Владелец выбирает два больших секретных простых числа и публикует их произведение n вместе с показателем e. Зашифровать число m может кто угодно: это m^e mod n. Для расшифровки нужен второй показатель d, который легко вычислить, зная два простых числа, и практически невозможно — зная только n: никто не умеет быстро разложить большое n обратно на простые множители.",
+    "match": "RSA"
+   }
+  },
+  "invmod": {
+   "en": {
+    "term": "Modular inverse and extended Euclid",
+    "text": "The inverse of a modulo m is the number that, multiplied by a, gives remainder 1: for example 3 · 5 = 15 leaves 1 when divided by 7, so 5 is the inverse of 3 modulo 7. It plays the role of division in modular arithmetic and exists only when a and m share no common factor. It is found with the extended Euclidean algorithm: the ancient procedure for the greatest common divisor (divide, keep the remainder, repeat) with a little extra bookkeeping that yields the inverse at the end. RSA uses it to compute the private exponent.",
+    "match": "invmod|modular inverse|multiplicative\\s+inverse|extended Euclid(?:ean algorithm)?|EGCD"
+   },
+   "ru": {
+    "term": "Обратный элемент по модулю и расширенный алгоритм Евклида",
+    "text": "Обратный к a по модулю m — это число, которое при умножении на a даёт остаток 1: например, 3 · 5 = 15 даёт остаток 1 при делении на 7, значит, 5 — обратный к 3 по модулю 7. В модульной арифметике он заменяет деление и существует, только когда у a и m нет общих делителей. Находят его расширенным алгоритмом Евклида: это древняя процедура поиска наибольшего общего делителя (разделить, взять остаток, повторить) с небольшим дополнительным учётом, который в конце выдаёт обратный элемент. В RSA так вычисляется закрытый показатель.",
+    "match": "invmod|EGCD|расширенн\\p{L}* алгоритм\\p{L}* Евклида|обратн\\p{L}* элемент\\p{L}*(?: по (?:модулю|умножению))?"
+   }
+  },
+  "prime": {
+   "en": {
+    "term": "Prime number and primality test",
+    "text": "A prime is a whole number divisible only by 1 and itself. Public-key cryptography needs primes hundreds of digits long, and they are found by trial: take a random odd number of the right size and test it; if it fails, try the next. Checking by division is hopeless at that size, so a probabilistic test such as Miller–Rabin is used: a composite number fails it with overwhelming probability, and a number that passes many rounds is accepted as prime.",
+    "match": "primality tests?|Miller[–-]Rabin(?: test)?|prime numbers?|primes?"
+   },
+   "ru": {
+    "term": "Простое число и тест простоты",
+    "text": "Простое число — целое, которое делится только на 1 и на себя. Криптографии с открытым ключом нужны простые числа длиной в сотни цифр, и ищут их пробами: берут случайное нечётное число нужного размера и проверяют; не подошло — берут следующее. Проверка делением при таком размере безнадёжна, поэтому применяют вероятностный тест, например тест Миллера — Рабина: составное число проваливает его с подавляющей вероятностью, а число, выдержавшее много раундов, считается простым.",
+    "match": "тест\\p{L}* простоты|тест\\p{L}* Миллера\\s*[—–-]\\s*Рабина|Миллер\\p{L}*\\s*[—–-]\\s*Рабин\\p{L}*|прост(?:ое|ого|ому|ым|ом|ые|ых|ыми) числ\\p{L}*"
+   }
+  },
+  "crt": {
+   "en": {
+    "term": "Chinese Remainder Theorem (CRT)",
+    "text": "If you know the remainders of an unknown number modulo several numbers that share no common factors, you can rebuild the number itself — as long as it is smaller than their product. A classic example: a number that leaves 2 when divided by 3, 3 when divided by 5 and 2 when divided by 7 must be 23 (below 105). In cryptography this lets an attacker glue several small pieces of knowledge about a secret into the whole secret.",
+    "match": "Chinese Remainder Theorem|CRT"
+   },
+   "ru": {
+    "term": "Китайская теорема об остатках (КТО)",
+    "text": "Если известны остатки неизвестного числа по нескольким модулям, не имеющим общих делителей, то можно восстановить само число — при условии, что оно меньше их произведения. Классический пример: число, дающее остаток 2 при делении на 3, 3 при делении на 5 и 2 при делении на 7, — это 23 (меньше 105). В криптографии это позволяет атакующему склеить несколько небольших сведений о секрете в целый секрет.",
+    "match": "китайск\\p{L}* теорем\\p{L}* об остатках|(?:по|помощью|результат\\p{L}*|коэффициент\\p{L}*) КТО"
+   }
+  },
+  "textbook-rsa": {
+   "en": {
+    "term": "Textbook (unpadded) RSA",
+    "text": "RSA used exactly as in the formula: the message itself, as a number, is raised to the power e. It is correct mathematics and unsafe practice. The same message always gives the same ciphertext, small messages can be recovered with plain arithmetic, and ciphertexts can be combined and altered in meaningful ways. Real systems first wrap the message in randomised padding (such as OAEP) so that the number being encrypted is large, unpredictable and different every time.",
+    "match": "textbook RSA|unpadded RSA|unpadded|handrolled RSA"
+   },
+   "ru": {
+    "term": "«Учебниковый» RSA (без дополнения)",
+    "text": "RSA, применённый буквально по формуле: само сообщение как число возводится в степень e. Математически это верно, а на практике небезопасно. Одно и то же сообщение всегда даёт один и тот же шифртекст, короткие сообщения восстанавливаются обычной арифметикой, а шифртексты можно осмысленно комбинировать и изменять. В настоящих системах сообщение сначала оборачивают в случайное дополнение (например, OAEP), чтобы шифруемое число было большим, непредсказуемым и каждый раз другим.",
+    "match": "«?учебников\\p{L}*»? RSA|самописн\\p{L}* RSA|RSA без дополнения"
+   }
+  },
+  "small-exponent": {
+   "en": {
+    "term": "Small public exponent (e = 3)",
+    "text": "The public exponent e is the power to which a message is raised in RSA. A small one, like 3, makes encryption fast: two multiplications. The danger appears when the message is not padded: if m³ is smaller than n, the “remainder” is m³ itself and an ordinary cube root reveals m; and if the same message goes to three recipients, their three ciphertexts can be combined into m³. With proper padding e = 3 is not broken by these attacks, but most systems use 65537 to leave a margin for mistakes.",
+    "match": "small (?:public )?exponents?|public exponents?|e\\s?=\\s?3|cube[- ]root"
+   },
+   "ru": {
+    "term": "Малый открытый показатель (e = 3)",
+    "text": "Открытый показатель e — это степень, в которую в RSA возводится сообщение. Малый показатель, например 3, делает шифрование быстрым: два умножения. Опасность появляется, когда сообщение не дополнено: если m³ меньше n, то «остаток» — это само m³, и обычный кубический корень выдаёт m; а если одно сообщение уходит трём получателям, три шифртекста можно соединить в m³. При правильном дополнении эти атаки e = 3 не ломают, но большинство систем берёт 65537, чтобы оставить запас на ошибки.",
+    "match": "мал\\p{L}* (?:открыт\\p{L}* )?показател\\p{L}*|открыт\\p{L}* показател\\p{L}*|e\\s?=\\s?3|кубическ\\p{L}* кор\\p{L}*"
+   }
+  },
+  "cbc-mac": {
+   "en": {
+    "term": "CBC-MAC",
+    "text": "A way to make a MAC — a keyed checksum that proves a message was not altered — out of a block cipher. The message is encrypted in CBC mode and everything but the last ciphertext block is thrown away; that block is the tag. Because each block depends on all the previous ones, the last block depends on the whole message. It is safe only under strict rules: the IV must be fixed, all messages must have the same length, and the key must stay secret. Break any of the three and tags can be forged.",
+    "match": "CBC-MACs?"
+   },
+   "ru": {
+    "term": "CBC-MAC",
+    "text": "Способ сделать MAC — контрольную сумму с ключом, доказывающую, что сообщение не изменили, — из блочного шифра. Сообщение шифруется в режиме CBC, и от шифртекста оставляют только последний блок; он и служит меткой. Каждый блок зависит от всех предыдущих, поэтому последний зависит от всего сообщения. Схема безопасна только при строгих правилах: IV фиксирован, все сообщения одной длины, ключ секретен. Стоит нарушить любое из трёх — и метки можно подделывать.",
+    "match": "CBC-MAC"
+   }
+  },
+  "collision": {
+   "en": {
+    "term": "Collision and collision resistance",
+    "text": "A collision is two different inputs that give the same hash. Collisions must exist — there are more possible inputs than hashes — but for a good hash function nobody should be able to find one. That property is collision resistance. Without it a hash cannot stand in for the data: someone could prepare two documents with one hash, show the first and later substitute the second.",
+    "match": "collision[- ]resistan(?:ce|t)|collisions?|collid(?:e|es|ed|ing)"
+   },
+   "ru": {
+    "term": "Коллизия и стойкость к коллизиям",
+    "text": "Коллизия — это два разных входа с одинаковым хешем. Коллизии существуют неизбежно, ведь возможных входов больше, чем хешей, но у хорошей хеш-функции найти хотя бы одну не должен уметь никто. Это свойство и называется стойкостью к коллизиям. Без него хеш не может заменять сами данные: можно заготовить два документа с одним хешем, показать первый, а потом подменить его вторым.",
+    "match": "стойкост\\p{L}* к коллизиям|коллизи\\p{L}*"
+   }
+  },
+  "preimage": {
+   "en": {
+    "term": "Preimage and second preimage",
+    "text": "A preimage is an input that produces a given hash: you are shown only the hash and must find some data for it. A second preimage is a different input with the same hash as a message you already have. Both are harder than finding a collision, because the target is fixed in advance instead of being any pair that happens to match. For a hash of b bits an attacker should need about 2ᵇ tries, the same as trying inputs blindly.",
+    "match": "second[- ]preimages?(?: attacks?)?|preimages?(?: attacks?)?"
+   },
+   "ru": {
+    "term": "Прообраз и второй прообраз",
+    "text": "Прообраз — это вход, дающий заданный хеш: вам показали только хеш, и нужно подобрать под него какие-нибудь данные. Второй прообраз — другой вход с тем же хешем, что у уже имеющегося сообщения. Обе задачи труднее поиска коллизии, потому что цель задана заранее, а не годится любая случайно совпавшая пара. Для хеша длиной b бит атакующему должно требоваться около 2ᵇ попыток — столько же, сколько при подборе вслепую.",
+    "match": "(?:втор\\p{L}* )?прообраз\\p{L}*"
+   }
+  },
+  "birthday-attack": {
+   "en": {
+    "term": "Birthday attack and birthday bound",
+    "text": "In a group of just 23 people two probably share a birthday, although there are 365 days: what counts is the number of pairs, not of people. Hashes behave the same way. To find two inputs with the same b-bit hash you do not need 2ᵇ tries, only about 2^(b/2) — hash that many random inputs, remember the results and wait for a repeat. This is why a hash must be twice as long as the security it is meant to give: a 128-bit hash offers at most 64 bits against collisions.",
+    "match": "birthday (?:attack|bound|paradox|collision)s?"
+   },
+   "ru": {
+    "term": "Атака «дней рождения»",
+    "text": "В группе всего из 23 человек у двоих, скорее всего, совпадёт день рождения, хотя дней 365: важно число пар, а не людей. С хешами то же самое. Чтобы найти два входа с одинаковым хешем длиной b бит, нужно не 2ᵇ попыток, а всего около 2^(b/2): хешируем столько случайных входов, запоминаем результаты и ждём повтора. Поэтому хеш должен быть вдвое длиннее той стойкости, которую от него хотят: 128-битный хеш даёт против коллизий не больше 64 бит.",
+    "match": "парадокс\\p{L}* дней рождения|атак\\p{L}* «?дней рождения»?"
+   }
+  },
+  "compression-function": {
+   "en": {
+    "term": "Compression function",
+    "text": "The inner step of an iterated hash. It takes the current state and one block of the message and returns a new state of the same size as the old one — it “compresses” two inputs into one. The whole hash is this step repeated for every block. It has nothing to do with compressing files: nothing can be unpacked afterwards. If two blocks can be found that take one state to the same new state, the whole hash has a collision.",
+    "match": "compression functions?"
+   },
+   "ru": {
+    "term": "Функция сжатия",
+    "text": "Внутренний шаг итеративной хеш-функции. Она принимает текущее состояние и один блок сообщения и возвращает новое состояние того же размера, что и старое, — «сжимает» два входа в один. Весь хеш — это повторение этого шага для каждого блока. К сжатию файлов она отношения не имеет: распаковать обратно ничего нельзя. Если удаётся найти два блока, переводящих одно состояние в одно и то же новое, коллизия есть у всего хеша.",
+    "match": "функци\\p{L}* сжатия"
+   }
+  },
+  "multicollision": {
+   "en": {
+    "term": "Multicollision",
+    "text": "Many messages that all have the same hash, not just two. In a hash that works block by block they come cheaply: find a pair of colliding blocks, then from the resulting state another pair, and so on. With n pairs, any choice of one block from each pair gives the same hash — 2ⁿ messages for the price of n collisions. Antoine Joux noticed in 2004 that this makes gluing two hashes together barely stronger than the better one of the two.",
+    "match": "multicollisions?"
+   },
+   "ru": {
+    "term": "Мультиколлизия",
+    "text": "Много сообщений с одним и тем же хешем, а не только два. В хеше, который работает блок за блоком, они достаются дёшево: находим пару блоков с коллизией, затем от получившегося состояния ещё одну пару и так далее. При n парах любой выбор по одному блоку из каждой даёт один и тот же хеш — 2ⁿ сообщений по цене n коллизий. Антуан Жу заметил в 2004 году, что из-за этого склейка двух хешей едва ли прочнее лучшего из них.",
+    "match": "мультиколлизи\\p{L}*"
+   }
+  },
+  "expandable-message": {
+   "en": {
+    "term": "Expandable message",
+    "text": "A set of message beginnings of many different lengths that all bring the hash to the same state. It is built from pairs: in each pair a short piece and a long piece collide, so either can be used. Choosing short or long in every pair gives any length in a wide range. It is needed because the hash writes the message length into its last block: a forgery spliced into the middle of another message must come out exactly as long as the original, and the expandable beginning is stretched to fit.",
+    "match": "expandable messages?"
+   },
+   "ru": {
+    "term": "Растягиваемое сообщение",
+    "text": "Набор начал сообщения самой разной длины, которые приводят хеш в одно и то же состояние. Строится из пар: в каждой паре короткий и длинный кусок дают коллизию, так что годится любой. Выбирая в каждой паре короткий или длинный вариант, получаем любую длину в широком диапазоне. Нужно это потому, что хеш записывает длину сообщения в последний блок: подделка, вклеенная в середину чужого сообщения, должна выйти ровно той же длины, что оригинал, и растягиваемое начало подгоняется под неё.",
+    "match": "растягиваем\\p{L}* сообщени\\p{L}*"
+   }
+  },
+  "herding-attack": {
+   "en": {
+    "term": "Nostradamus (herding) attack and the diamond structure",
+    "text": "A way to “predict” the future with a hash. The attacker first builds a funnel of collisions — the diamond structure: many starting states are joined in pairs, the results are joined again, until a single state remains, and the hash that follows from it is published. After the event the attacker writes any text, finds one block that leads into some entry of the funnel, and follows the stored blocks to the published hash. The wider the funnel, the easier that last search.",
+    "match": "Nostradamus attack|herding attack|diamond structures?|funnel"
+   },
+   "ru": {
+    "term": "Атака Нострадамуса и воронка коллизий",
+    "text": "Способ «предсказать» будущее с помощью хеша. Сначала атакующий строит воронку из коллизий (её называют ещё ромбовидной структурой): множество начальных состояний сводится попарно, результаты сводятся снова, пока не останется одно состояние, и вытекающий из него хеш публикуется. После события атакующий пишет любой текст, подбирает один блок, ведущий в какой-нибудь вход воронки, и по сохранённым блокам доходит до опубликованного хеша. Чем шире воронка, тем легче этот последний подбор.",
+    "match": "атак\\p{L}* Нострадамуса|воронк\\p{L}*|ромбовидн\\p{L}* структур\\p{L}*"
+   }
+  },
+  "commitment": {
+   "en": {
+    "term": "Commitment",
+    "text": "A sealed envelope made with mathematics. You publish the hash of a document now and the document itself later; anyone can hash it and see that it is the one you had in mind all along. Two things are required: the hash must not reveal the document, and it must be impossible to prepare a different document with the same hash. The second requirement is exactly what attacks on hash functions go after.",
+    "match": "commitments?"
+   },
+   "ru": {
+    "term": "Обязательство (commitment)",
+    "text": "Запечатанный конверт, сделанный средствами математики. Сейчас публикуется хеш документа, а сам документ — потом; любой может захешировать его и убедиться, что именно он и имелся в виду с самого начала. Нужны два свойства: хеш не должен выдавать документ, и должно быть невозможно подготовить другой документ с тем же хешем. Именно на второе свойство и нацелены атаки на хеш-функции.",
+    "match": "обязательств\\p{L}*"
+   }
+  },
+  "compression-side-channel": {
+   "en": {
+    "term": "Compression side channel (CRIME)",
+    "text": "A leak through the size of compressed data. Compression makes repeated text shorter. If a secret and text chosen by the attacker are compressed together, the result is slightly smaller whenever the attacker's text repeats part of the secret. Encryption applied afterwards hides the content but not the size, so the attacker guesses the secret piece by piece, watching the length. In 2012 the CRIME attack stole session cookies from HTTPS connections this way.",
+    "match": "compression(?: ratio)? side[- ]channels?(?: attacks?)?|compression oracles?|CRIME"
+   },
+   "ru": {
+    "term": "Побочный канал сжатия (CRIME)",
+    "text": "Утечка через размер сжатых данных. Сжатие делает повторяющийся текст короче. Если секрет и текст, выбранный атакующим, сжимаются вместе, результат получается чуть меньше всякий раз, когда текст атакующего повторяет часть секрета. Шифрование после сжатия скрывает содержимое, но не размер, поэтому атакующий угадывает секрет по кусочку, следя за длиной. В 2012 году атака CRIME таким способом крала сессионные cookie из соединений HTTPS.",
+    "match": "оракул\\p{L}* сжатия|побочн\\p{L}* канал\\p{L}* сжатия|CRIME"
+   }
+  },
+  "deflate": {
+   "en": {
+    "term": "DEFLATE and Huffman coding",
+    "text": "DEFLATE is the compression method inside zip, gzip, PNG and zlib. It does two things. First it looks for strings that already occurred earlier and replaces them with a short note: “copy this many characters from that far back”. Then it writes everything with Huffman codes, in which frequent symbols get short bit patterns and rare ones long patterns. The output is therefore a stream of bits, not bytes — one symbol may take 7, 8 or 9 bits — and it is rounded up to whole bytes only at the very end.",
+    "match": "DEFLATE|Huffman cod(?:es?|ing)|zlib"
+   },
+   "ru": {
+    "term": "DEFLATE и коды Хаффмана",
+    "text": "DEFLATE — метод сжатия, который работает внутри zip, gzip, PNG и zlib. Он делает две вещи. Сначала ищет строки, уже встречавшиеся раньше, и заменяет их короткой пометкой: «скопировать столько-то символов с такого-то расстояния назад». Затем записывает всё кодами Хаффмана, в которых частые символы получают короткие последовательности бит, а редкие — длинные. Поэтому на выходе поток битов, а не байтов — символ может занять 7, 8 или 9 бит, — и до целых байтов он округляется только в самом конце.",
+    "match": "DEFLATE|код\\p{L}* Хаффмана|zlib"
+   }
+  },
+  "differential-cryptanalysis": {
+   "en": {
+    "term": "Differential cryptanalysis (Wang's attack)",
+    "text": "A method of attack that studies not one input but a pair of inputs with a small, carefully chosen difference, and follows how that difference changes step by step inside the algorithm. If a path can be found along which the difference disappears before the end, the two inputs give the same output. In 2004 Wang Xiaoyun's team found such paths for MD4, MD5 and other hash functions, turning collisions that were believed to be far out of reach into seconds or hours of work.",
+    "match": "differential cryptanalysis|Wang's attack|cryptanalytic attack"
+   },
+   "ru": {
+    "term": "Дифференциальный криптоанализ (атака Ван)",
+    "text": "Метод атаки, который изучает не один вход, а пару входов с небольшой, тщательно подобранной разницей и следит, как эта разница меняется шаг за шагом внутри алгоритма. Если найден путь, на котором разница исчезает раньше конца, два входа дают одинаковый выход. В 2004 году группа Ван Сяоюнь нашла такие пути для MD4, MD5 и других хеш-функций, превратив коллизии, считавшиеся недостижимыми, в секунды или часы работы.",
+    "match": "дифференциальн\\p{L}* криптоанализ\\p{L}*|атак\\p{L}* Ван|криптоаналитическ\\p{L}* атак\\p{L}*"
+   }
+  },
+  "message-modification": {
+   "en": {
+    "term": "Message modification",
+    "text": "The second half of Wang's attack. The differences cancel only if many individual bits inside the computation have particular values. Instead of waiting for a random message to satisfy them all, the attacker adjusts the message: computes a step, sets the offending bits by hand, and works backwards to the message word that gives this result. The more conditions are forced this way, the fewer are left to luck, and each one forced roughly halves the number of messages that must be tried.",
+    "match": "message modification|massag(?:e|ed|ing)"
+   },
+   "ru": {
+    "term": "Модификация сообщения",
+    "text": "Вторая половина атаки Ван. Разницы гасят друг друга, только если множество отдельных битов внутри вычисления имеют нужные значения. Вместо того чтобы ждать, пока случайное сообщение выполнит их все, атакующий подгоняет сообщение: вычисляет шаг, вручную выставляет неправильные биты и обратным счётом находит слово сообщения, которое даёт такой результат. Чем больше условий обеспечено так, тем меньше остаётся на удачу; каждое обеспеченное условие примерно вдвое сокращает число сообщений, которые придётся перебрать.",
+    "match": "модификаци\\p{L}* сообщени\\p{L}*|подгон\\p{L}* сообщени\\p{L}*"
+   }
+  },
+  "digital-signature": {
+   "en": {
+    "term": "Digital signature",
+    "text": "A number attached to a message that proves who wrote it and that it was not changed. Only the holder of the private key can produce it, while anyone with the public key can check it. It is the public-key counterpart of a MAC: with a MAC the checker must know the secret and could therefore forge tags too; with a signature the checker knows nothing secret.",
+    "match": "digital signatures?|signatures?|signing|signed"
+   },
+   "ru": {
+    "term": "Цифровая подпись",
+    "text": "Число, приложенное к сообщению и доказывающее, кто его написал и что оно не изменено. Создать подпись может только владелец закрытого ключа, а проверить — любой, у кого есть открытый ключ. Это аналог MAC для криптографии с открытым ключом: с MAC проверяющий сам знает секрет и потому тоже мог бы подделывать метки; с подписью проверяющий ничего секретного не знает.",
+    "match": "цифров\\p{L}* подпис\\p{L}*|подпис\\p{L}*"
+   }
+  },
+  "signature-forgery": {
+   "en": {
+    "term": "Signature forgery",
+    "text": "Producing a signature that the verifier accepts without having the private key. A signature scheme is considered broken if an attacker can do this even for a single message of their choice. Forgeries usually exploit not the mathematics itself but a verifier that checks less than it should.",
+    "match": "forg(?:ery|eries|ed|es|e)|fake an RSA signature|magic\\s+signature"
+   },
+   "ru": {
+    "term": "Подделка подписи",
+    "text": "Создание подписи, которую проверяющий принимает, без закрытого ключа. Схема подписи считается взломанной, если атакующий может сделать это хотя бы для одного сообщения по своему выбору. Обычно подделки используют не саму математику, а проверяющего, который проверяет меньше, чем должен.",
+    "match": "поддел\\p{L}*|волшебн\\p{L}* подпис\\p{L}*"
+   }
+  },
+  "pkcs1-v15": {
+   "en": {
+    "term": "PKCS#1 v1.5 padding",
+    "text": "The classic way to prepare data for RSA so that the number is large and has a recognisable shape. For signing, the block is 00 01, a long run of FF bytes, 00, then a tag and the hash. For encryption it is 00 02, random non-zero bytes, 00, then the message. The format is easy to check carelessly, and both careless ways are exploitable: skipping part of the check allows forged signatures, and revealing whether the check passed allows decryption.",
+    "match": "PKCS\\s?#?1(?:\\s?v\\s?1\\.?5|\\.5)?(?: padding)?|PKCS 1\\.5"
+   },
+   "ru": {
+    "term": "Дополнение PKCS#1 v1.5",
+    "text": "Классический способ подготовить данные для RSA, чтобы число было большим и имело узнаваемую форму. Для подписи блок выглядит так: 00 01, длинный ряд байтов FF, 00, затем метка и хеш. Для шифрования: 00 02, случайные ненулевые байты, 00, затем сообщение. Формат легко проверить небрежно, и обе небрежности опасны: если пропустить часть проверки, можно подделывать подписи, а если выдавать, прошла ли проверка, — можно расшифровывать.",
+    "match": "PKCS\\s?#?1(?:\\s?v\\s?1\\.?5|\\.5)?|PKCS 1\\.5"
+   }
+  },
+  "asn1-digestinfo": {
+   "en": {
+    "term": "ASN.1 and DigestInfo",
+    "text": "ASN.1 is a standard notation for writing structured data as bytes; certificates and keys use it. Inside an RSA signature a short fixed ASN.1 prefix (called DigestInfo, 15 bytes for SHA-1) says which hash function was used, and the hash follows it. For these challenges it is just a constant string of bytes that must be present before the hash.",
+    "match": "ASN\\.1(?: GOOP| tag| prefix)?|DigestInfo"
+   },
+   "ru": {
+    "term": "ASN.1 и DigestInfo",
+    "text": "ASN.1 — стандартная запись структурированных данных в виде байтов; ею пользуются сертификаты и ключи. Внутри подписи RSA короткая постоянная приставка в формате ASN.1 (её называют DigestInfo, для SHA-1 это 15 байт) сообщает, какая хеш-функция использована, а за ней идёт сам хеш. В этих челленджах это просто постоянная строка байтов, которая должна стоять перед хешем.",
+    "match": "метк\\p{L}* ASN\\.1|ASN\\.1(?: GOOP)?|DigestInfo"
+   }
+  },
+  "dsa": {
+   "en": {
+    "term": "DSA (Digital Signature Algorithm)",
+    "text": "A signature scheme built on the same hard problem as Diffie–Hellman, the discrete logarithm. The private key is a number x, the public key is y = g^x mod p. A signature is a pair (r, s) computed from the message hash, the key and a fresh random number k. Its elliptic-curve version, ECDSA, is used everywhere from TLS to Bitcoin. Both are notoriously fragile: any weakness in k reveals the private key.",
+    "match": "DSA"
+   },
+   "ru": {
+    "term": "DSA (Digital Signature Algorithm)",
+    "text": "Схема подписи, построенная на той же трудной задаче, что и обмен Диффи — Хеллмана: дискретном логарифме. Закрытый ключ — число x, открытый — y = g^x mod p. Подпись — пара (r, s), вычисленная из хеша сообщения, ключа и свежего случайного числа k. Вариант на эллиптических кривых, ECDSA, используется повсюду — от TLS до Bitcoin. Обе схемы известны своей хрупкостью: любая слабость в k раскрывает закрытый ключ.",
+    "match": "DSA"
+   }
+  },
+  "signature-nonce": {
+   "en": {
+    "term": "Signature nonce (k)",
+    "text": "The random number k that DSA picks anew for every signature. Unlike a nonce in encryption, it must be not only unique but also secret and unpredictable. The signature equation ties k and the private key together, so whoever learns k for one signature computes the key with a single division. The nonce is as valuable as the key, yet it is generated far more often.",
+    "match": "(?:DSA |signature )?nonces? k|\"k\"\\s+subkey|subkey \"k\"|random subkey"
+   },
+   "ru": {
+    "term": "Nonce подписи (k)",
+    "text": "Случайное число k, которое DSA выбирает заново для каждой подписи. В отличие от nonce при шифровании, оно должно быть не только неповторяющимся, но и секретным и непредсказуемым. Уравнение подписи связывает k с закрытым ключом, поэтому тот, кто узнал k одной подписи, вычисляет ключ одним делением. Nonce так же ценен, как ключ, а генерируется гораздо чаще.",
+    "match": "nonce k|подключ\\p{L}* «k»|случайн\\p{L}* подключ\\p{L}*"
+   }
+  },
+  "signature-nonce-reuse": {
+   "en": {
+    "term": "Nonce reuse in signatures",
+    "text": "Signing two different messages with the same k. It is visible to everyone, because the first half of the signature, r, depends on k alone and comes out identical. The two signatures then give two equations with the same two unknowns, k and the private key, and school algebra solves them. This exact mistake exposed the signing key of the PlayStation 3.",
+    "match": "repeated \"k\"|repeated nonce|equal r means equal k|same k"
+   },
+   "ru": {
+    "term": "Повтор nonce в подписях",
+    "text": "Подпись двух разных сообщений с одним и тем же k. Это видно всем: первая половина подписи, r, зависит только от k и получается одинаковой. Две подписи дают тогда два уравнения с одними и теми же двумя неизвестными — k и закрытым ключом, и школьная алгебра их решает. Именно эта ошибка раскрыла ключ подписи PlayStation 3.",
+    "match": "повторяющ\\p{L}* «k»|одинаков\\p{L}* r означают одинаков\\p{L}* k|одним k"
+   }
+  },
+  "domain-parameters": {
+   "en": {
+    "term": "Domain parameters",
+    "text": "The public numbers that define the arithmetic a scheme works in — for DSA the primes p and q and the generator g. They are not secret and are often shared by many users, but they must be well-formed: the security proof assumes g really generates a large group. If an attacker can choose them, signatures can lose all meaning.",
+    "match": "domain\\s+parameters|parameter generation|bad parameters"
+   },
+   "ru": {
+    "term": "Параметры домена",
+    "text": "Открытые числа, задающие арифметику, в которой работает схема, — для DSA это простые p и q и порождающий элемент g. Они не секретны и часто общие для многих пользователей, но обязаны быть правильными: стойкость схемы опирается на то, что g действительно порождает большую группу. Если их может выбрать атакующий, подписи могут потерять всякий смысл.",
+    "match": "параметр\\p{L}* домена|генераци\\p{L}* параметров|плох\\p{L}* параметр\\p{L}*"
+   }
+  },
+  "rsa-multiplicative": {
+   "en": {
+    "term": "Multiplicative (homomorphic) property of RSA",
+    "text": "In RSA without padding, multiplying two ciphertexts gives a valid ciphertext of the product of the two plaintexts. So an attacker who cannot read a message can still change it in a known way — double it, or multiply it by any number of their choice — without the key. Combined with any server that reacts to the decrypted value, this turns into a way to decrypt.",
+    "match": "multiplicative|homomorphic|product of ciphertexts"
+   },
+   "ru": {
+    "term": "Мультипликативность (гомоморфность) RSA",
+    "text": "В RSA без дополнения произведение двух шифртекстов — корректный шифртекст произведения двух открытых текстов. Поэтому атакующий, не умея прочитать сообщение, всё равно может изменить его известным образом — удвоить или умножить на любое число по своему выбору — без ключа. Вместе с любым сервером, который как-то реагирует на расшифрованное значение, это превращается в способ расшифровки.",
+    "match": "мультипликатив\\p{L}*|гомоморф\\p{L}*|произведени\\p{L}* шифртекстов"
+   }
+  },
+  "blinding": {
+   "en": {
+    "term": "Blinding",
+    "text": "Hiding a value by multiplying it by a random factor before handing it to someone who will apply their private key to it, and dividing the factor out of the result afterwards. The key holder processes a number that looks random and cannot recognise it. Used honestly it gives blind signatures and protection against timing attacks; used by an attacker it slips a known ciphertext past a server that refuses to decrypt it twice.",
+    "match": "blind(?:ing|ed)"
+   },
+   "ru": {
+    "term": "Ослепление (blinding)",
+    "text": "Сокрытие значения: его умножают на случайный множитель, прежде чем отдать тому, кто применит к нему свой закрытый ключ, а потом делят результат на этот множитель. Владелец ключа обрабатывает число, которое выглядит случайным, и узнать его не может. В честном применении это даёт «слепые» подписи и защиту от атак по времени; в руках атакующего — способ провести известный шифртекст мимо сервера, который отказывается расшифровывать его дважды.",
+    "match": "ослеплени\\p{L}*|ослеплённ\\p{L}*"
+   }
+  },
+  "chosen-ciphertext": {
+   "en": {
+    "term": "Chosen-ciphertext attack",
+    "text": "An attack in which the adversary may submit ciphertexts of their own making to a decrypting party and observe something about the result — the plaintext, an error message, or just whether the request was accepted. Modern encryption is expected to stay safe even then; unpadded RSA and RSA with PKCS#1 v1.5 padding do not.",
+    "match": "chosen[- ]ciphertext(?: attacks?)?|arbitrary RSA blob"
+   },
+   "ru": {
+    "term": "Атака с выбранным шифртекстом",
+    "text": "Атака, в которой противник может отправлять расшифровывающей стороне шифртексты собственного изготовления и что-то узнавать о результате — открытый текст, сообщение об ошибке или просто то, принят ли запрос. От современного шифрования ждут стойкости даже в таких условиях; RSA без дополнения и RSA с дополнением PKCS#1 v1.5 её не дают.",
+    "match": "(?:атак\\p{L}* с )?выбранн\\p{L}* шифртекст\\p{L}*|произвольн\\p{L}* блок\\p{L}* RSA"
+   }
+  },
+  "adaptive-attack": {
+   "en": {
+    "term": "Adaptive attack",
+    "text": "An attack that proceeds as a dialogue: each new query is chosen using the answers to all the previous ones. A binary search is the simplest example — every answer halves what is left to check. Adaptive attacks need a live target that keeps answering, but they need far fewer queries than preparing all questions in advance.",
+    "match": "adaptive(?:ly)?"
+   },
+   "ru": {
+    "term": "Адаптивная атака",
+    "text": "Атака, идущая как диалог: каждый новый запрос выбирается с учётом ответов на все предыдущие. Простейший пример — двоичный поиск: каждый ответ вдвое сокращает то, что осталось проверить. Адаптивной атаке нужна живая цель, которая продолжает отвечать, зато запросов требуется гораздо меньше, чем если готовить все вопросы заранее.",
+    "match": "адаптивн\\p{L}*"
+   }
+  },
+  "parity-oracle": {
+   "en": {
+    "term": "Parity oracle",
+    "text": "A server that reveals only whether the number it decrypted is even or odd — its least significant bit. With RSA that single bit is enough: the attacker keeps doubling the hidden plaintext through the ciphertext, and each answer tells whether the doubling passed the modulus. That is a binary search which recovers the whole message in as many queries as the modulus has bits.",
+    "match": "parity oracles?|parity|even or odd"
+   },
+   "ru": {
+    "term": "Оракул чётности",
+    "text": "Сервер, который выдаёт только то, чётно или нечётно расшифрованное им число, — его младший бит. Для RSA этого одного бита достаточно: атакующий раз за разом удваивает скрытый открытый текст через шифртекст, и каждый ответ показывает, перешло ли удвоение через модуль. Получается двоичный поиск, восстанавливающий всё сообщение за столько запросов, сколько бит в модуле.",
+    "match": "оракул\\p{L}* чётности|чётност\\p{L}*|чётен или нечётен"
+   }
+  },
+  "bleichenbacher": {
+   "en": {
+    "term": "Bleichenbacher's attacks",
+    "text": "Two famous attacks on RSA with PKCS#1 v1.5 padding by Daniel Bleichenbacher. The 1998 one (“BB'98”, the “million message attack”) decrypts a message using a server that only reveals whether a decrypted block starts with 00 02: each “yes” to a specially multiplied ciphertext narrows the range in which the plaintext lies. The 2006 one forges signatures for keys with e = 3 when the verifier does not check the whole block. Variants of both keep being found in real software.",
+    "match": "Bleichenbacher(?:'s)?(?: attack| paper)?|BB'98(?: attack)?"
+   },
+   "ru": {
+    "term": "Атаки Блайхенбахера",
+    "text": "Две знаменитые атаки Даниэля Блайхенбахера на RSA с дополнением PKCS#1 v1.5. Атака 1998 года («BB'98», «атака миллиона сообщений») расшифровывает сообщение с помощью сервера, который лишь выдаёт, начинается ли расшифрованный блок с 00 02: каждое «да» на специально умноженный шифртекст сужает диапазон, в котором лежит открытый текст. Атака 2006 года подделывает подписи для ключей с e = 3, если проверяющий проверяет не весь блок. Варианты обеих до сих пор находят в настоящих программах.",
+    "match": "(?:атак\\p{L}* )?Блайхенбахер\\p{L}*|BB'98"
+   }
+  },
+  "oaep": {
+   "en": {
+    "term": "OAEP",
+    "text": "The modern padding for RSA encryption, the replacement for PKCS#1 v1.5. Before encryption the message is mixed with random bytes through a hash function so thoroughly that a tampered ciphertext decrypts to a block that fails the check with overwhelming probability, and the failure tells the attacker nothing useful. It removes the multiplicative tricks that the attacks in this set rely on.",
+    "match": "OAEP(?: standard)?"
+   },
+   "ru": {
+    "term": "OAEP",
+    "text": "Современное дополнение для шифрования RSA, пришедшее на смену PKCS#1 v1.5. Перед шифрованием сообщение с помощью хеш-функции перемешивается со случайными байтами настолько основательно, что изменённый шифртекст почти наверняка расшифровывается в блок, не проходящий проверку, а сам отказ не сообщает атакующему ничего полезного. Это лишает силы трюки с умножением, на которых держатся атаки этого набора.",
+    "match": "OAEP"
+   }
+  },
+  "group-order": {
+   "en": {
+    "term": "Order and subgroup",
+    "text": "The order of a group is the number of elements in it. The order of a single element g is the number of steps after which its powers come back to the start: the smallest q with g^q = 1. The powers of g form a group of their own inside the big one — a subgroup — and it has exactly q elements. A subgroup's size always divides the size of the whole group, so the sizes of the possible subgroups can be read off the factors of the group order. A secret exponent used with an element of order q matters only modulo q.",
+    "match": "order (?:q|r|n|8)|orders?(?= of (?:the |an? )?(?:group|base|elliptic|point|generator|element))|group order|(?:small|prime)[- ]order|small subgroups?|subgroups?"
+   },
+   "ru": {
+    "term": "Порядок и подгруппа",
+    "text": "Порядок группы — число элементов в ней. Порядок отдельного элемента g — число шагов, через которое его степени возвращаются к началу: наименьшее q, при котором g^q = 1. Степени g сами образуют группу внутри большой — подгруппу, и в ней ровно q элементов. Размер подгруппы всегда делит размер всей группы, поэтому размеры возможных подгрупп видны по множителям порядка группы. Секретный показатель, применяемый к элементу порядка q, важен только по модулю q.",
+    "match": "порядк\\p{L}* (?:q|r|n|8|группы|базовой точки)|(?:малого|простого) порядка|маленьк\\p{L}* подгрупп\\p{L}*|подгрупп\\p{L}*"
+   }
+  },
+  "cofactor": {
+   "en": {
+    "term": "Cofactor",
+    "text": "What is left when the size of the whole group is divided by the size of the subgroup actually used. If the group modulo p has p − 1 elements and the protocol works in a subgroup of prime order q, the cofactor is (p − 1) / q. Every prime factor of the cofactor means one more, unintended, subgroup in which an attacker may try to trap the other side. A cofactor of 1 (or a very small one, such as the 8 of the curve in challenge 59) leaves almost no room for that.",
+    "match": "cofactors?"
+   },
+   "ru": {
+    "term": "Кофактор",
+    "text": "То, что остаётся, если размер всей группы разделить на размер подгруппы, которая действительно используется. Если в группе по модулю p всего p − 1 элементов, а протокол работает в подгруппе простого порядка q, кофактор равен (p − 1) / q. Каждый простой множитель кофактора — это ещё одна, незапланированная, подгруппа, в которую атакующий может попытаться загнать другую сторону. Кофактор 1 (или очень маленький, как 8 у кривой из челленджа 59) почти не оставляет для этого места.",
+    "match": "кофактор\\p{L}*"
+   }
+  },
+  "subgroup-confinement": {
+   "en": {
+    "term": "Small-subgroup confinement attack",
+    "text": "An attack on a key exchange in which the attacker sends, in place of a public key, an element that has only a few different powers — say r of them. Whatever the victim's secret is, the “shared secret” it computes is one of those r values, and which one depends only on the secret's remainder modulo r. If the victim then uses that value (for example, to compute a MAC), the attacker tries all r candidates and learns the remainder. Repeating this with different small r and combining the remainders can give the whole secret. The defence is to check that a received key belongs to the intended large subgroup.",
+    "match": "(?:small[- ])?subgroup[- ]confinement(?: attacks?)?"
+   },
+   "ru": {
+    "term": "Атака заключения в малую подгруппу",
+    "text": "Атака на обмен ключами, при которой атакующий присылает вместо открытого ключа элемент, у которого совсем мало различных степеней — скажем, r. Каким бы ни был секрет жертвы, вычисленный ею «общий секрет» окажется одним из этих r значений, и каким именно — зависит только от остатка секрета по модулю r. Если жертва затем использует это значение (например, считает с ним MAC), атакующий перебирает все r кандидатов и узнаёт остаток. Повторяя это с разными маленькими r и склеивая остатки, можно получить весь секрет. Защита — проверять, что присланный ключ принадлежит нужной большой подгруппе.",
+    "match": "атак\\p{L}* заключения в (?:мал\\p{L}* )?подгрупп\\p{L}*|заключени\\p{L}* в (?:мал\\p{L}* )?подгрупп\\p{L}*"
+   }
+  },
+  "pohlig-hellman": {
+   "en": {
+    "term": "Pohlig–Hellman algorithm",
+    "text": "A way to compute a discrete logarithm when the size of the group splits into small prime factors. Instead of searching for the whole exponent at once, it finds the exponent's remainder modulo each small factor — a tiny search every time — and then glues the remainders together with the Chinese Remainder Theorem. The total work is roughly the sum of the factors, not their product. This is why the group size used in cryptography must have at least one very large prime factor.",
+    "match": "Pohlig[–-]Hellman(?: algorithm)?"
+   },
+   "ru": {
+    "term": "Алгоритм Полига — Хеллмана",
+    "text": "Способ вычислить дискретный логарифм, когда размер группы раскладывается на маленькие простые множители. Вместо поиска всего показателя сразу он находит остаток показателя по модулю каждого маленького множителя — каждый раз это крошечный перебор, — а затем склеивает остатки по китайской теореме об остатках. Общая работа — примерно сумма множителей, а не их произведение. Поэтому у размера группы, применяемой в криптографии, должен быть хотя бы один очень большой простой множитель.",
+    "match": "(?:алгоритм\\p{L}* |метод\\p{L}* )?Полига\\s*[—–-]\\s*Хеллмана"
+   }
+  },
+  "kangaroo": {
+   "en": {
+    "term": "Pollard's kangaroo (lambda) method",
+    "text": "A way to find a discrete logarithm that is known to lie in some interval, in about the square root of the interval's length and with almost no memory. Two walkers jump through the group; the length of each jump is decided only by the element the walker stands on. The “tame” one starts from a known exponent and marks where it stops. The “wild” one starts from the unknown. If the wild one ever lands on a place the tame one visited, it follows the same path from there on and reaches the mark, and the difference of the distances travelled gives the answer. Drawn on paper, the two paths joining look like the Greek letter λ.",
+    "match": "Pollard'?s?(?: Method for Catching)? kangaroos?(?: algorithm| method)?|kangaroo algorithm|(?:tame|wild) kangaroo(?:'s)?|kangaroos?"
+   },
+   "ru": {
+    "term": "Метод кенгуру Полларда (лямбда-метод)",
+    "text": "Способ найти дискретный логарифм, про который известно, что он лежит в некотором интервале, примерно за квадратный корень из длины интервала и почти без памяти. По группе прыгают двое; длину каждого прыжка определяет только элемент, на котором прыгун стоит. «Ручной» стартует с известного показателя и отмечает место, где остановился. «Дикий» стартует с неизвестного. Если дикий хоть раз попадёт туда, где побывал ручной, дальше он повторяет тот же путь и приходит к отметке, а разность пройденных расстояний даёт ответ. На бумаге два сливающихся пути похожи на греческую букву λ.",
+    "match": "(?:алгоритм\\p{L}* |метод\\p{L}* )?кенгуру Полларда|(?:ручн\\p{L}*|дик\\p{L}*) кенгуру|кенгуру"
+   }
+  },
+  "elliptic-curve": {
+   "en": {
+    "term": "Elliptic curve",
+    "text": "In cryptography: the set of pairs (x, y) of whole numbers modulo a prime p that satisfy an equation of the form y² = x³ + a·x + b. Two such points can be “added” by a fixed formula to give a third point on the same curve, and this addition behaves like multiplication modulo p does in Diffie–Hellman. The same protocols work on a curve, but the known attacks on the discrete logarithm are much weaker there, so a 256-bit curve gives the protection of a 3000-bit classic group. The price is more ways to get the details wrong.",
+    "match": "elliptic[- ]curves?(?: group| cryptography)?|Weierstrass(?: form| curves?)?"
+   },
+   "ru": {
+    "term": "Эллиптическая кривая",
+    "text": "В криптографии — множество пар (x, y) целых чисел по модулю простого p, удовлетворяющих уравнению вида y² = x³ + a·x + b. Две такие точки можно «сложить» по фиксированной формуле и получить третью точку той же кривой, и это сложение ведёт себя так же, как умножение по модулю p в обмене Диффи — Хеллмана. На кривой работают те же протоколы, но известные атаки на дискретный логарифм там гораздо слабее, поэтому 256-битная кривая защищает как классическая группа в 3000 бит. Расплата — больше способов ошибиться в деталях.",
+    "match": "эллиптическ\\p{L}* крив\\p{L}*|форм\\p{L}* Вейерштрасса"
+   }
+  },
+  "point-at-infinity": {
+   "en": {
+    "term": "Point at infinity (the identity)",
+    "text": "An extra, artificial point added to an elliptic curve to play the role that 1 plays in multiplication: adding it to any point P gives P again. It has no (x, y) coordinates. It is what you get when you add a point to its mirror image (x, −y), and also when you multiply a point by its own order. It is usually written O.",
+    "match": "point at infinity|group identity|identity O"
+   },
+   "ru": {
+    "term": "Бесконечно удалённая точка (единица группы)",
+    "text": "Дополнительная, искусственная точка, которую добавляют к эллиптической кривой на ту роль, какую в умножении играет 1: если прибавить её к любой точке P, снова получится P. Координат (x, y) у неё нет. Она получается при сложении точки с её зеркальным отражением (x, −y), а также при умножении точки на её собственный порядок. Обычно обозначается O.",
+    "match": "бесконечно удалённ\\p{L}* точк\\p{L}*|единиц\\p{L}* группы|единиц\\p{L}* O"
+   }
+  },
+  "scalar-multiplication": {
+   "en": {
+    "term": "Scalar multiplication",
+    "text": "Adding a curve point to itself a given number of times: 5·P = P + P + P + P + P. It is the curve's counterpart of raising to a power, and it is computed the same fast way — by repeated doubling, following the bits of the number. Going forward (from k and P to k·P) is quick; going back (from P and k·P to k) is the elliptic-curve discrete logarithm problem, believed to be infeasible for well-chosen curves.",
+    "match": "scalar multiplication|scalarmult|double[- ]and[- ]add"
+   },
+   "ru": {
+    "term": "Скалярное умножение",
+    "text": "Сложение точки кривой с самой собой заданное число раз: 5·P = P + P + P + P + P. На кривой это аналог возведения в степень, и вычисляется оно так же быстро — повторным удвоением, по битам числа. Вперёд (от k и P к k·P) считать легко; назад (от P и k·P к k) — это задача дискретного логарифма на эллиптической кривой, которая для правильно выбранных кривых считается неразрешимой на практике.",
+    "match": "скалярн\\p{L}* умножени\\p{L}*|scalarmult"
+   }
+  },
+  "ecdh": {
+   "en": {
+    "term": "ECDH (elliptic-curve Diffie–Hellman)",
+    "text": "The Diffie–Hellman key exchange carried over to an elliptic curve. Both sides know a base point G. Each picks a secret number and sends that number times G — a point. Each then multiplies the point it received by its own secret, and both arrive at the same point, which becomes the shared key. An eavesdropper sees two points and cannot combine them.",
+    "match": "ECDH|Elliptic Curve Diffie[- –]Hellman"
+   },
+   "ru": {
+    "term": "ECDH (Диффи — Хеллман на эллиптической кривой)",
+    "text": "Обмен ключами Диффи — Хеллмана, перенесённый на эллиптическую кривую. Обе стороны знают базовую точку G. Каждая выбирает секретное число и отправляет это число, умноженное на G, — точку. Затем каждая умножает полученную точку на свой секрет, и обе приходят к одной и той же точке, которая становится общим ключом. Подслушивающий видит две точки и не может их соединить.",
+    "match": "ECDH|Диффи\\s*[—–-]\\s*Хеллман\\p{L}* на эллиптическ\\p{L}* крив\\p{L}*"
+   }
+  },
+  "invalid-curve": {
+   "en": {
+    "term": "Invalid-curve attack",
+    "text": "An attack on elliptic-curve key exchange in which the attacker sends a point that does not lie on the agreed curve. The addition formulas never use the curve's coefficient b, so the victim's code works without complaint — but in effect on a different curve, the one the point does lie on. The attacker picks such curves so that they have points with very few multiples, and then learns the victim's secret piece by piece, exactly as in a small-subgroup attack. The safe curve gives no protection if the points are not checked.",
+    "match": "invalid[- ]curve(?: attacks?)?|invalid curves"
+   },
+   "ru": {
+    "term": "Атака с некорректной кривой (invalid-curve)",
+    "text": "Атака на обмен ключами на эллиптических кривых, при которой атакующий присылает точку, не лежащую на согласованной кривой. В формулах сложения нет коэффициента b кривой, поэтому код жертвы работает без возражений — но фактически на другой кривой, той, на которой эта точка лежит. Атакующий подбирает такие кривые, чтобы на них были точки с очень малым числом кратных, и узнаёт секрет жертвы по частям, точно как в атаке на малые подгруппы. Надёжная кривая не защищает, если точки не проверяются.",
+    "match": "атак\\p{L}* с некорректн\\p{L}* крив\\p{L}*|некорректн\\p{L}* крив\\p{L}*"
+   }
+  },
+  "point-validation": {
+   "en": {
+    "term": "Point (public key) validation",
+    "text": "Checking a received public key before using it. On an elliptic curve: that the coordinates are in range, that the pair satisfies the curve equation, and that the point is not the point at infinity (and, where the cofactor is not 1, that it has the right order). In classic Diffie–Hellman: that the number lies between 2 and p − 2 and, raised to the power q, gives 1. These checks cost little and close the small-subgroup and invalid-curve attacks.",
+    "match": "valid (?:\\(x, y\\) pair|public key|point)|invalid pair|validation rules|point validation"
+   },
+   "ru": {
+    "term": "Проверка точки (открытого ключа)",
+    "text": "Проверка присланного открытого ключа до того, как его использовать. На эллиптической кривой: что координаты лежат в допустимых пределах, что пара удовлетворяет уравнению кривой и что это не бесконечно удалённая точка (а если кофактор не равен 1 — что у точки правильный порядок). В классическом Диффи — Хеллмане: что число лежит между 2 и p − 2 и в степени q даёт 1. Эти проверки дёшевы и закрывают атаки на малые подгруппы и атаки с некорректной кривой.",
+    "match": "корректн\\p{L}* (?:пар\\p{L}* \\(x, y\\)|открыт\\p{L}* ключ\\p{L}*|точк\\p{L}*)|некорректн\\p{L}* пар\\p{L}*|правил\\p{L}* проверки|проверк\\p{L}* точки"
+   }
+  },
+  "ecdsa": {
+   "en": {
+    "term": "ECDSA",
+    "text": "The DSA signature scheme carried over to an elliptic curve. The private key is a number d, the public key is the point Q = d·G. A signature is a pair of numbers (r, s) made from the hash of the message, the private key and a fresh secret random number. Anyone can check it with Q and the base point G. As in DSA, the random number must never be repeated or leak; and, as challenge 61 shows, the verifier must already know which base point and curve the key uses.",
+    "match": "ECDSA"
+   },
+   "ru": {
+    "term": "ECDSA",
+    "text": "Схема подписи DSA, перенесённая на эллиптическую кривую. Закрытый ключ — число d, открытый — точка Q = d·G. Подпись — пара чисел (r, s), построенная из хеша сообщения, закрытого ключа и нового секретного случайного числа. Проверить её может кто угодно, имея Q и базовую точку G. Как и в DSA, случайное число нельзя ни повторять, ни раскрывать; а ещё, как показывает челлендж 61, проверяющий должен заранее знать, с какой базовой точкой и кривой работает ключ.",
+    "match": "ECDSA"
+   }
+  },
+  "duplicate-signature-key-selection": {
+   "en": {
+    "term": "Duplicate-signature key selection",
+    "text": "Building a second public key under which somebody else's existing signature verifies. The attacker does not learn the signer's private key and cannot sign anything new; they only make it look as if the message could have been signed by them. It is possible when the key may carry its own parameters: in ECDSA a self-chosen base point, in RSA a self-chosen modulus and exponent. It matters wherever a system concludes “whoever shows a key that verifies this signature is its author”.",
+    "match": "duplicate[- ]signature key selection"
+   },
+   "ru": {
+    "term": "Подбор ключа под готовую подпись (duplicate-signature key selection)",
+    "text": "Построение второго открытого ключа, с которым проходит проверку чужая, уже существующая подпись. Закрытый ключ подписавшего атакующий не узнаёт и ничего нового подписать не может; он лишь создаёт видимость, будто сообщение мог подписать он. Это возможно, когда ключ может нести собственные параметры: в ECDSA — самостоятельно выбранную базовую точку, в RSA — самостоятельно выбранные модуль и показатель. Это важно везде, где система заключает: «кто предъявил ключ, подтверждающий эту подпись, тот и автор».",
+    "match": "подбор\\p{L}* ключа под готовую подпись|duplicate[- ]signature key selection"
+   }
+  },
+  "smooth-number": {
+   "en": {
+    "term": "Smooth number",
+    "text": "A number whose prime factors are all small. For example 2·3·5·7·11 = 2310 is smooth, while 2311, a prime, is not. Smoothness is bad news for a group used in cryptography: if the group size is smooth, the Pohlig–Hellman algorithm finds discrete logarithms in it quickly. In challenge 61 the attacker turns this around and deliberately builds primes p for which p − 1 is smooth.",
+    "match": "smooth(?: numbers?| primes?)?"
+   },
+   "ru": {
+    "term": "Гладкое число",
+    "text": "Число, все простые множители которого маленькие. Например, 2·3·5·7·11 = 2310 — гладкое, а простое число 2311 — нет. Для группы, применяемой в криптографии, гладкость — плохая новость: если размер группы гладкий, алгоритм Полига — Хеллмана быстро находит в ней дискретные логарифмы. В челлендже 61 атакующий оборачивает это в свою пользу и нарочно строит простые p, у которых p − 1 гладкое.",
+    "match": "гладк\\p{L}* числ\\p{L}*|гладк(?:им|ое|ого|ие|их)"
+   }
+  },
+  "primitive-root": {
+   "en": {
+    "term": "Primitive root",
+    "text": "A number g whose powers g, g², g³, … run through every non-zero remainder modulo a prime p before repeating — that is, an element whose order is the full p − 1. Then every non-zero number is some power of g, so a discrete logarithm to the base g always exists. To test a candidate, check that g raised to (p − 1) / f is not 1 for every prime factor f of p − 1.",
+    "match": "primitive roots?"
+   },
+   "ru": {
+    "term": "Первообразный корень",
+    "text": "Число g, степени которого g, g², g³, … пробегают все ненулевые остатки по модулю простого p, прежде чем начать повторяться, — то есть элемент, порядок которого равен всему p − 1. Тогда любое ненулевое число — какая-то степень g, и дискретный логарифм по основанию g всегда существует. Чтобы проверить кандидата, убеждаются, что g в степени (p − 1) / f не равно 1 для каждого простого множителя f числа p − 1.",
+    "match": "первообразн\\p{L}* кор\\p{L}*"
+   }
   }
  },
  "challenges": {
@@ -459,6 +1503,353 @@
    "malleability",
    "quoting",
    "integrity"
+  ],
+  "17": [
+   "padding-oracle",
+   "side-channel",
+   "oracle",
+   "cbc",
+   "iv",
+   "padding",
+   "integrity"
+  ],
+  "18": [
+   "ctr",
+   "stream-cipher",
+   "keystream",
+   "nonce",
+   "block-cipher",
+   "xor"
+  ],
+  "19": [
+   "nonce-reuse",
+   "keystream",
+   "ctr",
+   "nonce",
+   "single-byte-xor",
+   "frequency-analysis",
+   "scoring"
+  ],
+  "20": [
+   "nonce-reuse",
+   "keystream",
+   "ctr",
+   "repeating-key-xor",
+   "transposition",
+   "frequency-analysis"
+  ],
+  "21": [
+   "prng",
+   "mersenne-twister",
+   "seed",
+   "tempering"
+  ],
+  "22": [
+   "prng",
+   "seed",
+   "mersenne-twister",
+   "brute-force"
+  ],
+  "23": [
+   "mersenne-twister",
+   "state-recovery",
+   "tempering",
+   "prng",
+   "csprng"
+  ],
+  "24": [
+   "stream-cipher",
+   "keystream",
+   "mersenne-twister",
+   "seed",
+   "brute-force",
+   "prng",
+   "csprng"
+  ],
+  "25": [
+   "ctr",
+   "keystream",
+   "random-access",
+   "nonce-reuse",
+   "stream-cipher",
+   "xor"
+  ],
+  "26": [
+   "ctr",
+   "keystream",
+   "malleability",
+   "quoting",
+   "integrity",
+   "xor"
+  ],
+  "27": [
+   "cbc",
+   "iv",
+   "xor",
+   "block-cipher",
+   "integrity"
+  ],
+  "28": [
+   "hash-function",
+   "sha1",
+   "secret-prefix-mac",
+   "integrity"
+  ],
+  "29": [
+   "secret-prefix-mac",
+   "length-extension",
+   "merkle-damgard",
+   "glue-padding",
+   "sha1",
+   "hash-function",
+   "integrity"
+  ],
+  "30": [
+   "md4",
+   "length-extension",
+   "merkle-damgard",
+   "glue-padding",
+   "secret-prefix-mac",
+   "hash-function"
+  ],
+  "31": [
+   "hmac",
+   "timing-attack",
+   "side-channel",
+   "constant-time",
+   "sha1",
+   "integrity"
+  ],
+  "32": [
+   "timing-attack",
+   "side-channel",
+   "constant-time",
+   "hmac"
+  ],
+  "33": [
+   "diffie-hellman",
+   "public-key-crypto",
+   "modular-arithmetic",
+   "modexp",
+   "discrete-log",
+   "key-pair",
+   "key-derivation"
+  ],
+  "34": [
+   "mitm",
+   "diffie-hellman",
+   "key-derivation",
+   "authentication",
+   "modular-arithmetic",
+   "cbc",
+   "iv"
+  ],
+  "35": [
+   "group-generator",
+   "diffie-hellman",
+   "mitm",
+   "modular-arithmetic",
+   "key-derivation"
+  ],
+  "36": [
+   "srp",
+   "salt",
+   "verifier",
+   "authentication",
+   "diffie-hellman",
+   "hash-function",
+   "hmac"
+  ],
+  "37": [
+   "srp",
+   "verifier",
+   "authentication",
+   "modular-arithmetic",
+   "hmac"
+  ],
+  "38": [
+   "dictionary-attack",
+   "srp",
+   "salt",
+   "verifier",
+   "mitm",
+   "hmac"
+  ],
+  "39": [
+   "rsa",
+   "key-pair",
+   "invmod",
+   "prime",
+   "modexp",
+   "textbook-rsa",
+   "public-key-crypto"
+  ],
+  "40": [
+   "small-exponent",
+   "crt",
+   "textbook-rsa",
+   "rsa",
+   "invmod",
+   "key-pair"
+  ],
+  "49": [
+   "cbc-mac",
+   "cbc",
+   "iv",
+   "xor",
+   "length-extension",
+   "padding",
+   "integrity"
+  ],
+  "50": [
+   "cbc-mac",
+   "hash-function",
+   "collision",
+   "preimage",
+   "cbc",
+   "xor"
+  ],
+  "51": [
+   "compression-side-channel",
+   "deflate",
+   "side-channel",
+   "oracle",
+   "chosen-plaintext",
+   "stream-cipher",
+   "alignment"
+  ],
+  "52": [
+   "multicollision",
+   "collision",
+   "birthday-attack",
+   "compression-function",
+   "merkle-damgard",
+   "hash-function"
+  ],
+  "53": [
+   "expandable-message",
+   "preimage",
+   "collision",
+   "compression-function",
+   "merkle-damgard",
+   "birthday-attack"
+  ],
+  "54": [
+   "herding-attack",
+   "commitment",
+   "preimage",
+   "collision",
+   "compression-function",
+   "merkle-damgard"
+  ],
+  "55": [
+   "md4",
+   "collision",
+   "differential-cryptanalysis",
+   "message-modification",
+   "birthday-attack",
+   "hash-function"
+  ],
+  "41": [
+   "textbook-rsa",
+   "rsa-multiplicative",
+   "blinding",
+   "chosen-ciphertext",
+   "invmod",
+   "rsa"
+  ],
+  "42": [
+   "digital-signature",
+   "signature-forgery",
+   "pkcs1-v15",
+   "asn1-digestinfo",
+   "small-exponent",
+   "bleichenbacher",
+   "hash-function"
+  ],
+  "43": [
+   "dsa",
+   "digital-signature",
+   "signature-nonce",
+   "brute-force",
+   "discrete-log",
+   "invmod"
+  ],
+  "44": [
+   "dsa",
+   "signature-nonce",
+   "signature-nonce-reuse",
+   "digital-signature",
+   "invmod",
+   "modular-arithmetic"
+  ],
+  "45": [
+   "dsa",
+   "domain-parameters",
+   "group-generator",
+   "signature-forgery",
+   "digital-signature"
+  ],
+  "46": [
+   "parity-oracle",
+   "rsa-multiplicative",
+   "oracle",
+   "chosen-ciphertext",
+   "textbook-rsa",
+   "rsa"
+  ],
+  "47": [
+   "bleichenbacher",
+   "pkcs1-v15",
+   "padding-oracle",
+   "adaptive-attack",
+   "chosen-ciphertext",
+   "rsa-multiplicative",
+   "oracle"
+  ],
+  "48": [
+   "bleichenbacher",
+   "pkcs1-v15",
+   "padding-oracle",
+   "adaptive-attack",
+   "chosen-ciphertext",
+   "oaep",
+   "side-channel"
+  ],
+  "57": [
+   "subgroup-confinement",
+   "group-order",
+   "cofactor",
+   "pohlig-hellman",
+   "diffie-hellman",
+   "discrete-log",
+   "crt"
+  ],
+  "58": [
+   "kangaroo",
+   "discrete-log",
+   "subgroup-confinement",
+   "group-order",
+   "cofactor",
+   "crt"
+  ],
+  "59": [
+   "elliptic-curve",
+   "ecdh",
+   "invalid-curve",
+   "point-validation",
+   "point-at-infinity",
+   "scalar-multiplication",
+   "subgroup-confinement"
+  ],
+  "61": [
+   "duplicate-signature-key-selection",
+   "ecdsa",
+   "digital-signature",
+   "domain-parameters",
+   "smooth-number",
+   "primitive-root",
+   "pohlig-hellman"
   ]
  }
 }
