@@ -6,10 +6,10 @@
 <p>
   Replace A and B with C and S (client &amp; server)
 </p>
-C &amp; S
-Agree on N=[NIST Prime], g=2, k=3, I (email), P (password)
-S
-
+<dt>C &amp; S</dt>
+<dd>Agree on N=[NIST Prime], g=2, k=3, I (email), P (password)</dd>
+<dt>S</dt>
+<dd>
   <ol>
     <li>Generate salt as random integer</li>
     <li>Generate string xH=SHA256(salt|password)</li>
@@ -17,33 +17,33 @@ S
     <li>Generate v=g**x % N</li>
     <li>Save everything but x, xH</li>
   </ol>
-
-C-&gt;S
-Send I, A=g**a % N (a la Diffie Hellman)
-S-&gt;C
-Send salt, B=kv + g**b % N
-S, C
-Compute string uH = SHA256(A|B), u = integer of uH
-C
-
+</dd>
+<dt>C-&gt;S</dt>
+<dd>Send I, A=g**a % N (a la Diffie Hellman)</dd>
+<dt>S-&gt;C</dt>
+<dd>Send salt, B=kv + g**b % N</dd>
+<dt>S, C</dt>
+<dd>Compute string uH = SHA256(A|B), u = integer of uH</dd>
+<dt>C</dt>
+<dd>
   <ol>
     <li>Generate string xH=SHA256(salt|password)</li>
     <li>Convert xH to integer x somehow (put 0x on hexdigest)</li>
     <li>Generate S = (B - k * g**x)**(a + u * x) % N</li>
     <li>Generate K = SHA256(S)</li>
   </ol>
-
-S
-
+</dd>
+<dt>S</dt>
+<dd>
   <ol>
     <li>Generate S = (A * v**u) ** b % N</li>
     <li>Generate K = SHA256(S)</li>
   </ol>
-
-C-&gt;S
-Send HMAC-SHA256(K, salt)
-S-&gt;C
-Send "OK" if HMAC-SHA256(K, salt) validates
+</dd>
+<dt>C-&gt;S</dt>
+<dd>Send HMAC-SHA256(K, salt)</dd>
+<dt>S-&gt;C</dt>
+<dd>Send "OK" if HMAC-SHA256(K, salt) validates</dd>
 <p></p>
 <p>
   You're going to want to do this at a REPL of some sort; it may take a

@@ -1,16 +1,17 @@
-A-&gt;B
-  Отправить «p», «g»
-  B-&gt;A
-  Отправить ACK
-  A-&gt;B
-  Отправить «A»
-  B-&gt;A
-  Отправить «B»
-  A-&gt;B
-  Отправить AES-CBC(SHA1(s)[0:16], iv=random(16), msg) + iv
-  B-&gt;A
-  Отправить AES-CBC(SHA1(s)[0:16], iv=random(16), сообщение A) + iv
-
+<dl>
+<dt>A-&gt;B</dt>
+<dd>Отправить «p», «g»</dd>
+<dt>B-&gt;A</dt>
+<dd>Отправить ACK</dd>
+<dt>A-&gt;B</dt>
+<dd>Отправить «A»</dd>
+<dt>B-&gt;A</dt>
+<dd>Отправить «B»</dd>
+<dt>A-&gt;B</dt>
+<dd>Отправить AES-CBC(SHA1(s)[0:16], iv=random(16), msg) + iv</dd>
+<dt>B-&gt;A</dt>
+<dd>Отправить AES-CBC(SHA1(s)[0:16], iv=random(16), сообщение A) + iv</dd>
+</dl>
 <p>Проведите MITM-атаку ещё раз, но поиграйте с «g». Что получится при:</p>
 <pre>    g = 1
     g = p

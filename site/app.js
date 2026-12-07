@@ -25,6 +25,10 @@ const [manifest, glossary] = await Promise.all(
   ["manifest.json", "glossary.json"].map(async (f) => (await fetch(f)).json()));
 const sharedCache = {};
 let fileTab = 0;
+let query = "";   // the sidebar search box
+const titleOf = (x) => (getUi() === "ru" && x.title_ru) || x.title;
+const isSolved = (c) => Object.keys(c.runs).length > 0;
+const solvedList = manifest.challenges.filter(isSolved);
 
 // ---------- theme ----------
 const darkQuery = matchMedia("(prefers-color-scheme: dark)");
@@ -91,8 +95,11 @@ function linkTerms(root) {
   const ui = getUi();
   const pending = new Map(Object.entries(glossary.terms).map(([id, t]) =>
     [id, new RegExp(`(?<![\\p{L}\\p{N}])(?:${t[ui].match})(?![\\p{L}\\p{N}])`, "iu")]));
+  // Code samples are skipped, except when the whole text is one <pre> (the plain-text statements of set 8).
+  const onePre = root.children.length === 1 && root.firstElementChild.tagName === "PRE";
+  const skip = onePre ? "code, a, h4, .term" : "pre, code, a, h4, .term";
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
-    acceptNode: (n) => (n.parentElement.closest("pre, code, a, h4, .term") ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT),
+    acceptNode: (n) => (n.parentElement.closest(skip) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT),
   });
   const nodes = [];
   while (walker.nextNode()) nodes.push(walker.currentNode);
@@ -122,8 +129,7 @@ function linkTerms(root) {
 // ---------- routing ----------
 function parseHash() {
   const [, n, lang] = location.hash.split("/");
-  const solved = manifest.challenges.filter((c) => Object.keys(c.runs).length);
-  const ch = manifest.challenges.find((c) => c.n === Number(n) && Object.keys(c.runs).length) || solved[0];
+  const ch = solvedList.find((c) => c.n === Number(n)) || solvedList[0];
   const want = lang || store.get("lang");
   return { ch, lang: ch && (ch.runs[want] ? want : Object.keys(ch.runs)[0]) };
 }
@@ -139,6 +145,9 @@ function renderChrome() {
   $("repo").title = tr("Репозиторий на GitHub", "GitHub repository");
   $("repo").setAttribute("aria-label", $("repo").title);
   $("menu").setAttribute("aria-label", tr("Меню", "Menu"));
+  $("search").placeholder = tr("Поиск: номер или название", "Search: number or title");
+  $("search").setAttribute("aria-label", $("search").placeholder);
+  $("home-link").title = tr("На главную", "Home");
   $("nav-glossary").replaceChildren(
     el("span", { textContent: tr("Глоссарий", "Glossary") }),
     el("span", { className: "count", textContent: Object.keys(glossary.terms).length }));
@@ -153,26 +162,33 @@ function renderChrome() {
   }));
 }
 
+let navCurrent = null;   // the challenge highlighted in the sidebar, if any
 function renderNav(current) {
+  navCurrent = current;
   const navSets = store.get("navsets", {});
-  $("nav").replaceChildren(...manifest.sets.map((set) => {
-    const items = manifest.challenges.filter((c) => c.set === set.n);
-    const solved = items.filter((c) => Object.keys(c.runs).length).length;
+  const q = query.trim().toLowerCase();
+  const matches = (c) => !q || String(c.n) === q || `${c.n} ${c.title} ${c.title_ru}`.toLowerCase().includes(q);
+  const boxes = manifest.sets.map((set) => {
+    const all = manifest.challenges.filter((c) => c.set === set.n);
+    const items = all.filter(matches);
+    if (!items.length) return null;
+    const solved = all.filter(isSolved).length;
     const box = el("details", {},
       el("summary", {},
-        el("span", { className: "name", textContent: `${tr("Набор", "Set")} ${set.n} · ${set.title}` }),
-        el("span", { className: "count", textContent: `${solved}/${items.length}` })));
-    // The user's own choice wins; otherwise open the sets that have something to show.
-    box.open = navSets[set.n] ?? (solved > 0 || current?.set === set.n);
+        el("span", { className: "name", textContent: `${tr("Набор", "Set")} ${set.n} · ${titleOf(set)}` }),
+        el("span", { className: "count", textContent: `${solved}/${all.length}` })));
+    // While searching every match is shown; otherwise the user's own choice wins,
+    // and by default the sets that have something to show are open.
+    box.open = q ? true : navSets[set.n] ?? (solved > 0 || current?.set === set.n);
     box.addEventListener("toggle", () => {
+      if (q) return;
       navSets[set.n] = box.open;
       store.set("navsets", navSets);
     });
     for (const c of items) {
-      const isSolved = Object.keys(c.runs).length > 0;
-      const row = el(isSolved ? "a" : "span", { className: isSolved ? "" : "todo" },
-        el("span", { className: "num", textContent: c.n }), el("span", { textContent: c.title }));
-      if (isSolved) {
+      const row = el(isSolved(c) ? "a" : "span", { className: isSolved(c) ? "" : "todo" },
+        el("span", { className: "num", textContent: c.n }), el("span", { textContent: titleOf(c) }));
+      if (isSolved(c)) {
         row.href = `#/${c.n}`;
         row.onclick = () => setMenu(false);
       }
@@ -180,7 +196,52 @@ function renderNav(current) {
       box.append(row);
     }
     return box;
+  }).filter(Boolean);
+  $("nav").replaceChildren(...(boxes.length ? boxes
+    : [el("div", { className: "empty", textContent: tr("Ничего не найдено", "Nothing found") })]));
+}
+$("search").oninput = () => { query = $("search").value; renderNav(navCurrent); };
+
+/** The landing page: what the project is, progress by set, how a page is put together. */
+function renderHome() {
+  const total = manifest.challenges.length;
+  $("home-crumb").textContent = "cryptopals.com · " + tr("решения и визуализации", "solutions and visualizations");
+  $("home-title").textContent = tr("Cryptopals на пяти языках", "Cryptopals in five languages");
+  $("home-lead").textContent = tr(
+    "Cryptopals — это набор из 66 практических заданий по взлому криптографии: от XOR и режимов AES до RSA, хешей и эллиптических кривых. Здесь каждое задание решено на Python, Go, Rust, TypeScript и Java, а атака показана шаг за шагом.",
+    "Cryptopals is a set of 66 hands-on exercises in breaking cryptography, from XOR and AES modes to RSA, hashes and elliptic curves. Here every challenge is solved in Python, Go, Rust, TypeScript and Java, and the attack is shown step by step.");
+  const stat = (value, label) => el("div", { className: "stat" }, el("b", { textContent: value }), el("span", { textContent: label }));
+  $("home-stats").replaceChildren(
+    stat(`${solvedList.length} / ${total}`, tr("челленджей решено", "challenges solved")),
+    stat(manifest.languages.length, tr("языков программирования", "programming languages")),
+    stat(solvedList.reduce((sum, c) => sum + Object.keys(c.runs).length, 0), tr("решений сверено с эталоном", "solutions checked against the reference")),
+    stat(Object.keys(glossary.terms).length, tr("терминов в глоссарии", "glossary terms")));
+  $("home-h-sets").textContent = tr("Наборы", "Sets");
+  $("home-sets").replaceChildren(...manifest.sets.map((set) => {
+    const all = manifest.challenges.filter((c) => c.set === set.n);
+    const done = all.filter(isSolved);
+    const row = el(done.length ? "a" : "div", { className: "setrow" },
+      el("span", { className: "name" }, el("small", { textContent: `${tr("Набор", "Set")} ${set.n}` }), titleOf(set)),
+      el("span", { className: "bar" }, el("i", {})),
+      el("span", { className: "num", textContent: `${done.length} / ${all.length}` }));
+    row.querySelector("i").style.width = `${(100 * done.length) / all.length}%`;
+    if (done.length) row.href = `#/${done[0].n}`;
+    return row;
   }));
+  $("home-h-how").textContent = tr("Как устроена страница челленджа", "How a challenge page is organised");
+  $("home-how").replaceChildren(...[
+    tr("Челлендж — условие с cryptopals.com, в оригинале и в русском переводе.", "Challenge — the statement from cryptopals.com, in the original and in a Russian translation."),
+    tr("Решение — подход и объяснение, почему выбран именно он и какие альтернативы отброшены.", "Solution — the approach and why it was chosen over the alternatives."),
+    tr("Визуализация — данные настоящего запуска решения; у большинства атак есть пошаговый проигрыватель.", "Visualization — data from a real run of the solution; most attacks have a step player."),
+    tr("Исходный код — решение на выбранном языке. Трассы всех пяти языков сверяются между собой при каждой сборке.", "Source code — the solution in the language you pick. The traces of all five languages are compared on every build."),
+    tr("Глоссарий — понятия челленджа простым языком; в тексте они подчёркнуты пунктиром.", "Glossary — the challenge's concepts in plain language; in the text they have a dotted underline."),
+  ].map((text) => el("li", { textContent: text })));
+  $("home-links").replaceChildren(
+    el("a", { href: `#/${solvedList[0]?.n ?? 1}`, textContent: tr("Начать с первого челленджа →", "Start with the first challenge →") }), " · ",
+    el("a", { href: "#/glossary", textContent: tr("Глоссарий", "Glossary") }), " · ",
+    el("a", { href: "https://github.com/ai-pavel/cryptopals", target: "_blank", rel: "noopener noreferrer", textContent: "GitHub" }), " · ",
+    el("a", { href: "https://cryptopals.com", target: "_blank", rel: "noopener noreferrer", textContent: "cryptopals.com" }));
+  scrollTo(0, 0);
 }
 
 /** The standalone glossary page: every term, alphabetically, with the challenges that use it. */
@@ -197,7 +258,7 @@ function renderGlossaryPage(focusId) {
   $("g-list").replaceChildren(...ids.flatMap((id) => {
     const entry = glossary.terms[id][ui];
     const used = el("span", { className: "used" }, `${tr("Челленджи", "Challenges")}: `,
-      ...usedIn(id).map((c) => el("a", { href: `#/${c.n}`, textContent: c.n, title: c.title })));
+      ...usedIn(id).map((c) => el("a", { href: `#/${c.n}`, textContent: c.n, title: titleOf(c) })));
     return [
       el("dt", { id: `term-${id}` }, el("a", { href: `#/glossary/${id}`, textContent: entry.term })),
       el("dd", {}, entry.text, used),
@@ -250,12 +311,15 @@ async function render() {
   renderChrome();
   const [, route, arg] = location.hash.split("/");
   const onGlossary = route === "glossary";
+  const onHome = !route;
+  $("page-home").hidden = !onHome;
   $("page-glossary").hidden = !onGlossary;
-  $("page-challenge").hidden = onGlossary;
+  $("page-challenge").hidden = onGlossary || onHome;
   $("nav-glossary").classList.toggle("active", onGlossary);
-  if (onGlossary) {
+  if (onGlossary || onHome) {
     renderNav(null);
-    renderGlossaryPage(arg);
+    if (onHome) renderHome();
+    else renderGlossaryPage(arg);
     return;
   }
   const { ch, lang } = parseHash();
@@ -265,8 +329,17 @@ async function render() {
     return;
   }
   const set = manifest.sets.find((s) => s.n === ch.set);
-  $("crumb").textContent = `${tr("Набор", "Set")} ${set.n} · ${set.title} · ${tr("челлендж", "challenge")} ${ch.n}`;
-  $("title").textContent = ch.title;
+  $("crumb").textContent = `${tr("Набор", "Set")} ${set.n} · ${titleOf(set)} · ${tr("челлендж", "challenge")} ${ch.n}`;
+  $("title").textContent = titleOf(ch);
+
+  // Previous / next among the solved challenges.
+  const at = solvedList.indexOf(ch);
+  const pageLink = (c, cls, label) => (c
+    ? el("a", { className: cls, href: `#/${c.n}` }, el("small", { textContent: label }), el("span", { textContent: `${c.n}. ${titleOf(c)}` }))
+    : el("span", { className: "gap" }));
+  $("pager").replaceChildren(
+    pageLink(solvedList[at - 1], "prev", tr("← Предыдущий", "← Previous")),
+    pageLink(solvedList[at + 1], "next", tr("Следующий →", "Next →")));
 
   $("langs").replaceChildren(...manifest.languages.map((l) => {
     const run = ch.runs[l.id];
@@ -331,5 +404,12 @@ async function render() {
   renderSource([{ path: trace.source_path, source: trace.source }, ...sharedCache[lang]], lang);
 }
 
-addEventListener("hashchange", () => { fileTab = 0; render(); });
+let lastPage = location.hash.split("/")[1] ?? "";
+addEventListener("hashchange", () => {
+  const [, page, arg] = location.hash.split("/");
+  const moved = (page ?? "") !== lastPage;   // a new challenge or page, not just another language
+  lastPage = page ?? "";
+  if (moved) fileTab = 0;
+  render().then(() => { if (moved && !(page === "glossary" && arg)) scrollTo(0, 0); });
+});
 render();

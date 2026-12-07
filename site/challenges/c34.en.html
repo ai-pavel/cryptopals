@@ -3,24 +3,24 @@
   "echo" bot. You don't actually have to do the network part of this
   if you don't want; just simulate that. The protocol is:
 </p>
-
-  
+<dl>
+  <dt>
     A-&gt;B
-  
-  Send "p", "g", "A"
-  
+  </dt>
+  <dd>Send "p", "g", "A"</dd>
+  <dt>
     B-&gt;A
-  
-  Send "B"
-  
+  </dt>
+  <dd>Send "B"</dd>
+  <dt>
     A-&gt;B
-  
-  Send AES-CBC(SHA1(s)[0:16], iv=random(16), msg) + iv
-  
+  </dt>
+  <dd>Send AES-CBC(SHA1(s)[0:16], iv=random(16), msg) + iv</dd>
+  <dt>
     B-&gt;A
-  
-  Send AES-CBC(SHA1(s)[0:16], iv=random(16), A's msg) + iv
-
+  </dt>
+  <dd>Send AES-CBC(SHA1(s)[0:16], iv=random(16), A's msg) + iv</dd>
+</dl>
 <p>
   (In other words, derive an AES key from DH with SHA1, use it in both
   directions, and do CBC with random IVs appended or prepended to the
@@ -29,24 +29,24 @@
 <p>
   Now implement the following MITM attack:
 </p>
-
-  A-&gt;M
-  Send "p", "g", "A"
-  M-&gt;B
-  Send "p", "g", "p"
-  B-&gt;M
-  Send "B"
-  M-&gt;A
-  Send "p"
-  A-&gt;M
-  Send AES-CBC(SHA1(s)[0:16], iv=random(16), msg) + iv
-  M-&gt;B
-  Relay that to B
-  B-&gt;M
-  Send AES-CBC(SHA1(s)[0:16], iv=random(16), A's msg) + iv
-  M-&gt;A
-  Relay that to A
-
+<dl>
+  <dt>A-&gt;M</dt>
+  <dd>Send "p", "g", "A"</dd>
+  <dt>M-&gt;B</dt>
+  <dd>Send "p", "g", "p"</dd>
+  <dt>B-&gt;M</dt>
+  <dd>Send "B"</dd>
+  <dt>M-&gt;A</dt>
+  <dd>Send "p"</dd>
+  <dt>A-&gt;M</dt>
+  <dd>Send AES-CBC(SHA1(s)[0:16], iv=random(16), msg) + iv</dd>
+  <dt>M-&gt;B</dt>
+  <dd>Relay that to B</dd>
+  <dt>B-&gt;M</dt>
+  <dd>Send AES-CBC(SHA1(s)[0:16], iv=random(16), A's msg) + iv</dd>
+  <dt>M-&gt;A</dt>
+  <dd>Relay that to A</dd>
+</dl>
 <p>
   M should be able to decrypt the messages. "A" and "B" in the protocol
   --- the public keys, over the wire --- have been swapped out with "p".

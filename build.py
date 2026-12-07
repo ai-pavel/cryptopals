@@ -152,7 +152,7 @@ def main() -> int:
                 t = json.loads(p.read_text())
                 runs[lang] = {"ok": t["ok"], "elapsed_us": t["elapsed_us"]}
         manifest["challenges"].append(
-            {"n": c["n"], "set": c["set"], "title": c["title"], "runs": runs})
+            {"n": c["n"], "set": c["set"], "title": c["title"], "title_ru": c["title_ru"], "runs": runs})
     (SITE / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False))
 
     print(f"\nproblems: {failures}")

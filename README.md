@@ -16,7 +16,7 @@ trace, so one visualization serves all five languages.
 python3 build.py                               # build and run everything, refresh site/
 python3 build.py --lang go --only 3 6          # a subset
 python3 fetch_challenges.py --set 1            # download statements from cryptopals.com
-python3 -m http.server 8000 --directory site   # open http://localhost:8000
+make serve                                     # serve the site at http://localhost:8000
 ```
 
 Requirements: Python 3.10+, Go, Rust (cargo), Node.js 24+ (runs `.ts` directly), JDK 17+.

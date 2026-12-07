@@ -1,60 +1,61 @@
-S
-  
-  
+<dt>
+    S
+  </dt>
+  <dd>
     <pre>x = SHA256(salt|password)
     v = g**x % n</pre>
-  
+  </dd>
 
 
-  
+  <dt>
     C-&gt;S
-  
-  
+  </dt>
+  <dd>
     <pre>I, A = g**a % n</pre>
-  
+  </dd>
 
 
-  
+  <dt>
     S-&gt;C
-  
-  
+  </dt>
+  <dd>
     <pre>salt, B = g**b % n, u = 128 bit random number</pre>
-  
+  </dd>
 
 
-  
+  <dt>
     C
-  
-  
+  </dt>
+  <dd>
     <pre>x = SHA256(salt|password)
     S = B**(a + ux) % n
     K = SHA256(S)</pre>
-  
+  </dd>
 
 
-  
+  <dt>
     S
-  
-  
+  </dt>
+  <dd>
     <pre>S = (A * v ** u)**b % n
     K = SHA256(S)</pre>
-  
+  </dd>
 
 
-  
+  <dt>
     C-&gt;S
-  
-  
+  </dt>
+  <dd>
     Send HMAC-SHA256(K, salt)
-  
+  </dd>
 
 
-  
+  <dt>
     S-&gt;C
-  
-  
+  </dt>
+  <dd>
     Send "OK" if HMAC-SHA256(K, salt) validates
-  
+  </dd>
 
 
   

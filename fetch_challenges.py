@@ -5,11 +5,12 @@
     python3 fetch_challenges.py --set 2   # a whole set
 
 The page is third-party content, so its HTML goes through a tag whitelist:
-only paragraphs, lists, code, emphasis and links reach the site.
+only paragraphs, lists, definition lists, code, emphasis and links reach the site.
 """
 import argparse
 import html
 import json
+import re
 import urllib.request
 from html.parser import HTMLParser
 from pathlib import Path
@@ -17,7 +18,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 OUT = ROOT / "site" / "challenges"
 BASE = "https://cryptopals.com"
-KEEP = {"p", "pre", "code", "ol", "ul", "li", "b", "i", "em", "strong", "br", "a", "blockquote"}
+KEEP = {"p", "pre", "code", "ol", "ul", "li", "dl", "dt", "dd", "b", "i", "em", "strong", "br", "a", "blockquote"}
 VOID = {"br"}
 
 
@@ -43,10 +44,17 @@ class Cleaner(HTMLParser):
             self.skip += 1
         elif tag == "div":
             self.depth += 1
-            out = "aside" if "panel " in cls + " " and "panel-" in cls and "heading" not in cls and "body" not in cls else ""
+            if "panel " in cls + " " and "panel-" in cls and "heading" not in cls and "body" not in cls:
+                out, opening = "aside", '<aside class="note">'
+            elif "col-md-2" in cls:      # a two-column row: who speaks ...
+                out, opening = "dt", "<dt>"
+            elif "col-md-8" in cls:      # ... and what they send
+                out, opening = "dd", "<dd>"
+            else:
+                out, opening = "", ""
             self.stack.append(out)
             if out:
-                self.out.append('<aside class="note">')
+                self.out.append(opening)
         elif tag == "h3":
             out = "" if self.first_h3 else "h4"
             self.first_h3 = False
@@ -73,8 +81,9 @@ class Cleaner(HTMLParser):
             self.skip -= 1
         elif tag == "div":
             self.depth -= 1
-            if self.depth and self.stack and self.stack.pop():
-                self.out.append("</aside>")
+            out = self.stack.pop() if self.depth and self.stack else ""
+            if out:
+                self.out.append(f"</{out}>")
         elif tag == "h3":
             out = self.stack.pop() if self.stack else ""
             if out:
@@ -111,7 +120,7 @@ def main() -> None:
         else:
             cleaner = Cleaner()
             cleaner.feed(fetch(url))
-            body = "".join(cleaner.out).strip()
+            body = re.sub(r"<dt>\s*</dt>", "", "".join(cleaner.out)).strip()
         (OUT / f"c{c['n']:02d}.en.html").write_text(body + "\n")
         print(f"c{c['n']:02d}  {len(body):6d} bytes  {url}")
 

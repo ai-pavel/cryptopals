@@ -1,16 +1,17 @@
-A-&gt;B
-  Send "p", "g"
-  B-&gt;A
-  Send ACK
-  A-&gt;B
-  Send "A"
-  B-&gt;A
-  Send "B"
-  A-&gt;B
-  Send AES-CBC(SHA1(s)[0:16], iv=random(16), msg) + iv
-  B-&gt;A
-  Send AES-CBC(SHA1(s)[0:16], iv=random(16), A's msg) + iv
-
+<dl>
+  <dt>A-&gt;B</dt>
+  <dd>Send "p", "g"</dd>
+  <dt>B-&gt;A</dt>
+  <dd>Send ACK</dd>
+  <dt>A-&gt;B</dt>
+  <dd>Send "A"</dd>
+  <dt>B-&gt;A</dt>
+  <dd>Send "B"</dd>
+  <dt>A-&gt;B</dt>
+  <dd>Send AES-CBC(SHA1(s)[0:16], iv=random(16), msg) + iv</dd>
+  <dt>B-&gt;A</dt>
+  <dd>Send AES-CBC(SHA1(s)[0:16], iv=random(16), A's msg) + iv</dd>
+</dl>
 <p>
   Do the MITM attack again, but play with "g". What happens with:
 </p>
