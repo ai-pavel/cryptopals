@@ -15,6 +15,6 @@
 <li><b>The point counts come from the statement.</b> Counting the points of a curve needs Schoof's algorithm or a computer algebra system; the statement gives the three numbers and the code uses them as constants. A wrong constant would show up at once: the “point of order r” would not have order r, and the final answer would not match.</li>
 <li><b>Random points need a square root.</b> A point is found by picking x and solving y² = x³ + a·x + b modulo p, which is done with the Tonelli–Shanks algorithm, written by hand. About half of all x have no y; those are simply retried.</li>
 <li><b>A detail of this run.</b> Three remainders are 0 (for r = 3, 5 and 37): Alice's secret happens to be divisible by these numbers. Her result in those cases is the point at infinity, and the very first candidate matches.</li>
-<li><b>What is simulated.</b> Alice is a function in the same process, and all random values come from a fixed-seed generator so that all five languages produce identical traces. The final comparison with her real secret is a check by the test, not part of the attack.</li>
+<li><b>What is simulated.</b> Alice is a function in the same process, and all random values come from a fixed-seed generator so that every language produce identical traces. The final comparison with her real secret is a check by the test, not part of the attack.</li>
 <li><b>The fix.</b> Before using a received point, check that it satisfies the curve equation — one line of code (the function exists here as on_curve; Alice just does not call it).</li>
 </ul>

@@ -68,6 +68,49 @@ LANGS = {
         "build": ["sh", "-c", "javac -d .build/java solutions/java/*.java"],
         "run": ["java", "-cp", ".build/java", "Main"],
     },
+    "kotlin": {
+        "label": "Kotlin",
+        "source": "solutions/kotlin/C{n:02d}.kt",
+        "shared": ["solutions/kotlin/Lib.kt", "solutions/kotlin/Hashes.kt", "solutions/kotlin/Timing.kt",
+                   "solutions/kotlin/BigMath.kt", "solutions/kotlin/Dh.kt", "solutions/kotlin/Srp.kt",
+                   "solutions/kotlin/Dsa.kt", "solutions/kotlin/Bb98.kt", "solutions/kotlin/MdHash.kt",
+                   "solutions/kotlin/Deflate.kt", "solutions/kotlin/Subgroup.kt", "solutions/kotlin/Ec.kt"],
+        # After compiling, a few representative runs record which classes get loaded, and those
+        # classes (mostly the Kotlin standard library) are stored in a class-data-sharing archive.
+        # Without it every run spends ~9 ms loading and verifying the standard library.
+        "build": ["sh", "-c", "kotlinc solutions/kotlin/*.kt -include-runtime -nowarn "
+                              "-d .build/kotlin/cryptopals.jar 2>&1 && "
+                              "for n in 2 7 12 19 29 33 43 51 55 59; do "
+                              "java -XX:DumpLoadedClassList=.build/kotlin/c$n.classes "
+                              "-cp .build/kotlin/cryptopals.jar MainKt $n > /dev/null || exit 1; done && "
+                              "cat .build/kotlin/c*.classes | sort -u > .build/kotlin/all.classes && "
+                              "java -Xshare:dump -XX:SharedClassListFile=.build/kotlin/all.classes "
+                              "-XX:SharedArchiveFile=.build/kotlin/classes.jsa "
+                              "-cp .build/kotlin/cryptopals.jar > /dev/null 2>&1"],
+        "run": ["java", "-XX:SharedArchiveFile=.build/kotlin/classes.jsa", "-Xshare:auto",
+                "-cp", ".build/kotlin/cryptopals.jar", "MainKt"],
+    },
+    "elixir": {
+        "label": "Elixir",
+        "source": "solutions/elixir/c{n:02d}.ex",
+        "shared": ["solutions/elixir/lib.ex", "solutions/elixir/mt.ex", "solutions/elixir/hashes.ex", "solutions/elixir/timing.ex",
+                   "solutions/elixir/bigmath.ex", "solutions/elixir/dh.ex", "solutions/elixir/srp.ex",
+                   "solutions/elixir/dsa.ex", "solutions/elixir/bb98.ex", "solutions/elixir/mdhash.ex",
+                   "solutions/elixir/deflate.ex", "solutions/elixir/subgroup.ex", "solutions/elixir/ec.ex"],
+        "build": ["sh", "-c", "elixirc --ignore-module-conflict -o .build/elixir solutions/elixir/*.ex"],
+        "run": ["elixir", "-pa", ".build/elixir", "-e", "Main.main(System.argv())"],
+    },
+    "zig": {
+        "label": "Zig",
+        "source": "solutions/zig/src/c{n:02d}.zig",
+        "shared": ["solutions/zig/src/lib.zig", "solutions/zig/src/json.zig", "solutions/zig/src/hashes.zig", "solutions/zig/src/timing.zig",
+                   "solutions/zig/src/bigmath.zig", "solutions/zig/src/dh.zig", "solutions/zig/src/srp.zig",
+                   "solutions/zig/src/dsa.zig", "solutions/zig/src/bb98.zig", "solutions/zig/src/mdhash.zig",
+                   "solutions/zig/src/deflate.zig", "solutions/zig/src/subgroup.zig", "solutions/zig/src/ec.zig"],
+        "build": ["sh", "-c", "zig build-exe solutions/zig/src/main.zig -O ReleaseFast "
+                              "-femit-bin=.build/zig/cryptopals --cache-dir .build/zig/cache"],
+        "run": [".build/zig/cryptopals"],
+    },
 }
 
 
@@ -102,7 +145,7 @@ def main() -> int:
             (ROOT / ".build" / lang).mkdir(parents=True, exist_ok=True)
             built = subprocess.run(cfg["build"], cwd=ROOT, capture_output=True, text=True)
             if built.returncode != 0:
-                print(f"[{lang}] build failed:\n{built.stderr[-3000:]}")
+                print(f"[{lang}] build failed:\n{(built.stdout + built.stderr)[-3000:]}")
                 failures += len(todo)
                 continue
         out_dir = SITE / "traces" / lang

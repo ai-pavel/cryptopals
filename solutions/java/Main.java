@@ -1,6 +1,9 @@
 import java.nio.charset.StandardCharsets;
+import java.security.GeneralSecurityException;
 import java.util.LinkedHashMap;
 import java.util.function.Supplier;
+import javax.crypto.Cipher;
+import javax.crypto.spec.SecretKeySpec;
 
 /**
  * Runs one challenge: java -cp .build/java Main &lt;number&gt;.
@@ -73,6 +76,7 @@ public class Main {
             default -> throw new IllegalArgumentException("no such challenge " + n);
         };
 
+        warmUpAes();
         long start = System.nanoTime();
         var result = solve.get();
         long elapsedUs = (System.nanoTime() - start) / 1000;
@@ -86,5 +90,19 @@ public class Main {
         byte[] out = Json.write(trace).getBytes(StandardCharsets.US_ASCII);
         System.out.write(out, 0, out.length);
         System.out.flush();
+    }
+
+    /**
+     * The first use of the JDK's cipher framework costs about 30 ms of one-off set-up. It is done
+     * before the timer starts, like process start-up, so the time measures the solution itself.
+     */
+    private static void warmUpAes() {
+        try {
+            var cipher = Cipher.getInstance("AES/ECB/NoPadding");
+            cipher.init(Cipher.ENCRYPT_MODE, new SecretKeySpec(new byte[16], "AES"));
+            cipher.doFinal(new byte[16]);
+        } catch (GeneralSecurityException e) {
+            throw new IllegalStateException(e);
+        }
     }
 }

@@ -1,12 +1,12 @@
-# 🔐 Cryptopals in five languages, visualized
+# 🔐 Cryptopals in eight languages, visualized
 
 Solutions to the [cryptopals crypto challenges](https://cryptopals.com) in **Python, Go, Rust,
-TypeScript and Java**, with a static site that shows, for every challenge: the statement, why the
+TypeScript, Java, Kotlin, Elixir and Zig**, with a static site that shows, for every challenge: the statement, why the
 solution is built the way it is, an interactive visualization of the attack, and the source code
 in the language you pick.
 
 Every solution prints a JSON trace when it runs. The site renders the visualization from that
-trace, so one visualization serves all five languages.
+trace, so one visualization serves every language.
 
 **Progress:** 59 of 66 challenges — sets 1–6 in full, set 7 without challenge 56, and challenges 57, 58, 59 and 61 of set 8. Most visualizations from set 2 onwards include a step player.
 
@@ -19,7 +19,8 @@ python3 fetch_challenges.py --set 1            # download statements from crypto
 make serve                                     # serve the site at http://localhost:8000
 ```
 
-Requirements: Python 3.10+, Go, Rust (cargo), Node.js 24+ (runs `.ts` directly), JDK 17+.
+Requirements: Python 3.10+, Go, Rust (cargo), Node.js 24+ (runs `.ts` directly), JDK 17+, Kotlin 2.4,
+Elixir 1.20 (OTP 29), Zig 0.17.
 
 ## Layout
 
@@ -47,7 +48,10 @@ Each language's program takes a challenge number, runs from the repository root 
 - `answer` is checked against `expected` in `challenges.json`.
 - `data` feeds the visualization. Python is the reference: every other language must produce
   exactly the same `data`, so all arithmetic is integer and tie-breaking rules are identical.
-- `elapsed_us` is the time of the solve call only, without process start-up.
+- `elapsed_us` is the time of the solve call only, in whole microseconds (so a run under 1 µs is 0),
+  without process start-up. For the JVM languages, the one-off set-up of the JDK's AES framework
+  also happens before the timer starts, and Kotlin runs with a class-data-sharing archive so that
+  loading its standard library is not counted either.
 
 ## Adding a challenge or a language
 
@@ -67,3 +71,5 @@ publishes `site/` to GitHub Pages.
 ## Credits
 
 The challenges and their statements are by the authors of [cryptopals.com](https://cryptopals.com).
+Language logos come from [Simple Icons](https://simpleicons.org) and remain the trademarks of their
+owners; the Rust and Zig marks are licensed CC BY-SA 4.0, the OpenJDK mark (used for Java) BSD-3-Clause.

@@ -7,8 +7,7 @@ help:  ## Show the available commands
 	@grep -E '^[a-z-]+:.*##' $(MAKEFILE_LIST) | awk -F ':.*## ' '{printf "  make %-12s %s\n", $$1, $$2}'
 
 serve: site/manifest.json  ## Serve the site at http://localhost:8000 (PORT=9000 to change)
-	@echo "Open http://localhost:$(PORT)  (Ctrl+C to stop)"
-	@python3 -m http.server $(PORT) --directory site
+	@python3 serve.py $(PORT)
 
 build:  ## Build and run every solution, refresh the traces in site/
 	python3 build.py

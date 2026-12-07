@@ -194,6 +194,8 @@ details.panel > :last-child { margin-bottom: 20px; }
   display: flex; flex-direction: column; align-items: flex-start; }
 .files button { font: 12px var(--mono); padding: 4px 10px; }
 .langs button small { font: 11px var(--mono); color: var(--text-muted); }
+.lang-name { display: inline-flex; align-items: center; gap: 6px; }
+.lang-icon { width: 15px; height: 15px; flex: none; }
 .langs button[aria-selected=true], .files button[aria-selected=true] { border-color: var(--series-1);
   box-shadow: 0 0 0 1px var(--series-1); }
 .langs button:disabled { opacity: .45; cursor: default; }
@@ -202,7 +204,8 @@ details.panel > :last-child { margin-bottom: 20px; }
   color: var(--text-primary); border-radius: 6px; padding: 4px 12px; }
 .copy:hover { background: var(--surface-2); }
 .copy.done { border-color: var(--good); color: var(--good); }
-.status { margin-top: 10px; font-size: 13px; color: var(--text-secondary); min-height: 1.5em; }
+.status { margin: 10px 0 14px; font-size: 13px; color: var(--text-secondary); min-height: 1.5em; }
+#sec-src .srcbar { border-top: 1px solid var(--border); padding-top: 12px; }
 .status .ok { color: var(--good); font-weight: 600; }
 .status .bad { color: var(--critical); font-weight: 600; }
 .status code { font-family: var(--mono); background: var(--surface-2); padding: 1px 5px; border-radius: 4px;

@@ -7,6 +7,6 @@
 <li><b>No key-length search.</b> The statement says to treat the concatenated ciphertexts as repeating-key XOR. In challenge 6 half of the work was finding the key length; here it is known — 53 — so the solution skips the concatenation and goes straight to the columns. The result is the same.</li>
 <li><b>The first column again gets its own scoring.</b> As in challenge 19, capital letters and word-initial frequencies decide between the two keys that differ by 0x20.</li>
 <li><b>The same function as in challenge 19.</b> Both challenges call one shared routine for choosing a column's byte; the only difference is the truncation. That makes the comparison fair: 33 of 38 columns there, 53 of 53 here.</li>
-<li><b>The true keystream is only for scoring the result,</b> and the AES key comes from a fixed-seed generator so that all five languages produce the same trace.</li>
+<li><b>The true keystream is only for scoring the result,</b> and the AES key comes from a fixed-seed generator so that every language produce the same trace.</li>
 <li><b>The lesson.</b> A nonce must never repeat under the same key. With a fixed nonce CTR is no stronger than the repeating-key XOR of challenge 6.</li>
 </ul>

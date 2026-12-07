@@ -1,10 +1,12 @@
 // Site shell: challenge navigation, language choice, loading the trace and the visualization.
 import { getUi, setUi, tr } from "./i18n.js";
 import { highlightLines } from "./highlight.js";
+import { langIcon } from "./icons.js";
 
 const $ = (id) => document.getElementById(id);
 const pad = (n) => String(n).padStart(2, "0");
-const fmtTime = (us) => (us < 1000 ? `${us} µs` : us < 1e6 ? `${(us / 1000).toFixed(1)} ms` : `${(us / 1e6).toFixed(2)} s`);
+// Times are whole microseconds, so a run shorter than one microsecond is recorded as 0.
+const fmtTime = (us) => (us < 1 ? "< 1 µs" : us < 1000 ? `${us} µs` : us < 1e6 ? `${(us / 1000).toFixed(1)} ms` : `${(us / 1e6).toFixed(2)} s`);
 const el = (tag, props = {}, ...kids) => {
   const e = Object.assign(document.createElement(tag), props);
   e.append(...kids);
@@ -206,10 +208,10 @@ $("search").oninput = () => { query = $("search").value; renderNav(navCurrent); 
 function renderHome() {
   const total = manifest.challenges.length;
   $("home-crumb").textContent = "cryptopals.com · " + tr("решения и визуализации", "solutions and visualizations");
-  $("home-title").textContent = tr("Cryptopals на пяти языках", "Cryptopals in five languages");
+  $("home-title").textContent = tr("Cryptopals на восьми языках", "Cryptopals in eight languages");
   $("home-lead").textContent = tr(
-    "Cryptopals — это набор из 66 практических заданий по взлому криптографии: от XOR и режимов AES до RSA, хешей и эллиптических кривых. Здесь каждое задание решено на Python, Go, Rust, TypeScript и Java, а атака показана шаг за шагом.",
-    "Cryptopals is a set of 66 hands-on exercises in breaking cryptography, from XOR and AES modes to RSA, hashes and elliptic curves. Here every challenge is solved in Python, Go, Rust, TypeScript and Java, and the attack is shown step by step.");
+    "Cryptopals — это набор из 66 практических заданий по взлому криптографии: от XOR и режимов AES до RSA, хешей и эллиптических кривых. Здесь каждое задание решено на Python, Go, Rust, TypeScript, Java, Kotlin, Elixir и Zig, а атака показана шаг за шагом.",
+    "Cryptopals is a set of 66 hands-on exercises in breaking cryptography, from XOR and AES modes to RSA, hashes and elliptic curves. Here every challenge is solved in Python, Go, Rust, TypeScript, Java, Kotlin, Elixir and Zig, and the attack is shown step by step.");
   const stat = (value, label) => el("div", { className: "stat" }, el("b", { textContent: value }), el("span", { textContent: label }));
   $("home-stats").replaceChildren(
     stat(`${solvedList.length} / ${total}`, tr("челленджей решено", "challenges solved")),
@@ -233,7 +235,9 @@ function renderHome() {
     tr("Челлендж — условие с cryptopals.com, в оригинале и в русском переводе.", "Challenge — the statement from cryptopals.com, in the original and in a Russian translation."),
     tr("Решение — подход и объяснение, почему выбран именно он и какие альтернативы отброшены.", "Solution — the approach and why it was chosen over the alternatives."),
     tr("Визуализация — данные настоящего запуска решения; у большинства атак есть пошаговый проигрыватель.", "Visualization — data from a real run of the solution; most attacks have a step player."),
-    tr("Исходный код — решение на выбранном языке. Трассы всех пяти языков сверяются между собой при каждой сборке.", "Source code — the solution in the language you pick. The traces of all five languages are compared on every build."),
+    tr("Исходный код — решение на выбранном языке. Трассы всех языков сверяются между собой при каждой сборке.", "Source code — the solution in the language you pick. The traces of every language are compared on every build."),
+    tr("Время на кнопке языка — только само решение: без запуска процесса, а для Java и Kotlin ещё и без разовой настройки AES в JDK и загрузки стандартной библиотеки Kotlin. Языки отсортированы от быстрого к медленному.",
+      "The time on a language button covers the solution only: not process start-up and, for Java and Kotlin, not the one-off set-up of the JDK's AES or loading Kotlin's standard library. Languages are sorted from fastest to slowest."),
     tr("Глоссарий — понятия челленджа простым языком; в тексте они подчёркнуты пунктиром.", "Glossary — the challenge's concepts in plain language; in the text they have a dotted underline."),
   ].map((text) => el("li", { textContent: text })));
   $("home-links").replaceChildren(
@@ -341,10 +345,13 @@ async function render() {
     pageLink(solvedList[at - 1], "prev", tr("← Предыдущий", "← Previous")),
     pageLink(solvedList[at + 1], "next", tr("Следующий →", "Next →")));
 
-  $("langs").replaceChildren(...manifest.languages.map((l) => {
+  // Fastest first; languages without a solution go last. Equal times keep the usual order.
+  const time = (l) => ch.runs[l.id]?.elapsed_us ?? Infinity;
+  const byTime = [...manifest.languages].sort((a, b) => time(a) - time(b));
+  $("langs").replaceChildren(...byTime.map((l) => {
     const run = ch.runs[l.id];
     const b = el("button", { disabled: !run },
-      el("span", { textContent: l.label }),
+      el("span", { className: "lang-name" }, ...[langIcon(l.id), l.label].filter(Boolean)),
       el("small", { textContent: run
         ? `${fmtTime(run.elapsed_us)}${run.ok ? "" : ` · ${tr("ошибка", "error")}`}`
         : tr("нет решения", "no solution") }));

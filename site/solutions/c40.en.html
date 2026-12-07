@@ -11,7 +11,7 @@
 <li><b>The sum is reduced modulo N.</b> The statement's last line says to leave off the final modulus. Taken literally that does not work: the raw sum of the three terms is far larger than m³ and is not a cube. The code reduces the sum modulo N and nothing further — in particular not modulo any single n.</li>
 <li><b>An integer cube root, not a floating-point one.</b> A float holds about 53 bits of an 884-bit number. The root is found by binary search on whole numbers, and the code checks that root³ equals the CRT result exactly; the trace records that it does.</li>
 <li><b>No private key is touched.</b> The three keys are generated in full, but the attack reads only n and c. It reuses the hand-written invmod from challenge 39 for the CRT coefficients.</li>
-<li><b>Limits of the demonstration.</b> The moduli are 511 bits (two 256-bit primes each), far too small for real use, and come from a fixed-seed generator so that all five languages produce identical traces. The attack itself does not depend on the size: it works the same way for 2048-bit keys.</li>
+<li><b>Limits of the demonstration.</b> The moduli are 511 bits (two 256-bit primes each), far too small for real use, and come from a fixed-seed generator so that every language produce identical traces. The attack itself does not depend on the size: it works the same way for 2048-bit keys.</li>
 <li><b>The lesson.</b> The flaw is the missing padding, not RSA or the CRT. Randomised padding makes the three plaintexts different numbers, and the three remainders no longer belong to one cube. A larger e only raises the number of recipients the attacker needs.</li>
 <li><b>The player has four steps:</b> the captured pairs, the CRT combination, the cube root, the text.</li>
 </ul>

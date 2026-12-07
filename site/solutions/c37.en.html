@@ -6,7 +6,7 @@
 <li><b>The proof needs nothing secret.</b> The client computes K = SHA-256 of the text “0” (integers are hashed as decimal text in this project) and sends HMAC-SHA256(K, salt). The salt is sent by the server in the clear. In the trace the proof is the same 32 bytes in all three cases, because the salt and S are the same.</li>
 <li><b>The password really is unused.</b> It appears in the code once, to set up the server's verifier. The attacking part never reads it and never computes x.</li>
 <li><b>No guessing, no heavy computation.</b> Compare with challenge 38, which needs a dictionary and a modular exponentiation per guess. Here one crafted message is enough: 3 attempts, 3 logins.</li>
-<li><b>What is and is not done.</b> The statement first asks for a normal login with a valid password; that is shown in challenge 36 and not repeated here. The “client–server setting” is simulated: both are code in one program, with the fixed-seed generator behind the salt and b so that all five languages produce identical traces.</li>
+<li><b>What is and is not done.</b> The statement first asks for a normal login with a valid password; that is shown in challenge 36 and not repeated here. The “client–server setting” is simulated: both are code in one program, with the fixed-seed generator behind the salt and b so that every language produce identical traces.</li>
 <li><b>The fix is one check.</b> The server must reject A when A mod N = 0 (and the client must do the same for B). The server used here is shared with challenge 36 and deliberately has no such check.</li>
 <li><b>The player has three steps,</b> one per fake A, each showing the four moves of the bypass; the table below it lists all three results.</li>
 </ul>
