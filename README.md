@@ -65,8 +65,10 @@ Each language's program takes a challenge number, runs from the repository root 
 
 ## Deployment
 
-`.github/workflows/pages.yml` rebuilds and verifies every solution on each push to `main` and
-publishes `site/` to GitHub Pages.
+`.github/workflows/pages.yml` runs on each push to `main`. One job per language builds and runs that
+language's solutions in parallel and checks the expected answers; a final job gathers all traces,
+compares every language with the Python reference (`python3 build.py --verify`) and publishes `site/`
+to GitHub Pages. Pull requests get the same checks without the deployment.
 
 ## Credits
 

@@ -4,6 +4,7 @@
     python3 build.py                 # every language, every challenge
     python3 build.py --lang go rust  # selected languages only
     python3 build.py --only 3 6      # selected challenges only
+    python3 build.py --verify        # re-check the traces on disk, rebuild the manifest
 
 Output: site/traces/<lang>/cNN.json and site/manifest.json.
 Python is the reference: the data field of every other language must match it exactly.
@@ -75,19 +76,15 @@ LANGS = {
                    "solutions/kotlin/BigMath.kt", "solutions/kotlin/Dh.kt", "solutions/kotlin/Srp.kt",
                    "solutions/kotlin/Dsa.kt", "solutions/kotlin/Bb98.kt", "solutions/kotlin/MdHash.kt",
                    "solutions/kotlin/Deflate.kt", "solutions/kotlin/Subgroup.kt", "solutions/kotlin/Ec.kt"],
-        # After compiling, a few representative runs record which classes get loaded, and those
-        # classes (mostly the Kotlin standard library) are stored in a class-data-sharing archive.
+        # After compiling, one training run solves a few representative challenges and stores the
+        # classes it loaded (mostly the Kotlin standard library) in a class-data-sharing archive.
         # Without it every run spends ~9 ms loading and verifying the standard library.
+        # -Xlog:disable keeps JVM warnings (e.g. a stale archive) out of the JSON on stdout.
         "build": ["sh", "-c", "kotlinc solutions/kotlin/*.kt -include-runtime -nowarn "
                               "-d .build/kotlin/cryptopals.jar 2>&1 && "
-                              "for n in 2 7 12 19 29 33 43 51 55 59; do "
-                              "java -XX:DumpLoadedClassList=.build/kotlin/c$n.classes "
-                              "-cp .build/kotlin/cryptopals.jar MainKt $n > /dev/null || exit 1; done && "
-                              "cat .build/kotlin/c*.classes | sort -u > .build/kotlin/all.classes && "
-                              "java -Xshare:dump -XX:SharedClassListFile=.build/kotlin/all.classes "
-                              "-XX:SharedArchiveFile=.build/kotlin/classes.jsa "
-                              "-cp .build/kotlin/cryptopals.jar > /dev/null 2>&1"],
-        "run": ["java", "-XX:SharedArchiveFile=.build/kotlin/classes.jsa", "-Xshare:auto",
+                              "java -XX:ArchiveClassesAtExit=.build/kotlin/classes.jsa -Xlog:disable "
+                              "-cp .build/kotlin/cryptopals.jar MainKt 2 7 12 19 29 33 43 51 55 59 2>&1"],
+        "run": ["java", "-XX:SharedArchiveFile=.build/kotlin/classes.jsa", "-Xshare:auto", "-Xlog:disable",
                 "-cp", ".build/kotlin/cryptopals.jar", "MainKt"],
     },
     "elixir": {
@@ -125,16 +122,53 @@ def run_challenge(lang: str, cfg: dict, n: int) -> dict:
     return trace
 
 
+def check(lang: str, c: dict, trace: dict) -> list[str]:
+    """What is wrong with a trace: a wrong answer, or data that differs from the Python reference."""
+    problems = []
+    if "expected" in c and trace["answer"] != c["expected"]:
+        problems.append("answer differs from the expected one")
+    ref = SITE / "traces" / "python" / f"c{c['n']:02d}.json"
+    if lang != "python" and ref.exists():
+        if json.loads(ref.read_text())["data"] != trace["data"]:
+            problems.append("data differs from the Python reference")
+    return problems
+
+
+def verify(meta: dict) -> int:
+    """Re-checks every trace on disk against the expected answers and the Python reference.
+
+    CI runs each language in its own job, where the Python traces are not available, and then
+    calls this once all traces are together.
+    """
+    failures = 0
+    for lang in LANGS:
+        for c in meta["challenges"]:
+            p = SITE / "traces" / lang / f"c{c['n']:02d}.json"
+            if not p.exists():
+                continue
+            trace = json.loads(p.read_text())
+            problems = check(lang, c, trace)
+            if problems != trace.get("problems"):
+                trace.update(ok=not problems, problems=problems)
+                p.write_text(json.dumps(trace, ensure_ascii=False))
+            if problems:
+                print(f"[{lang}] c{c['n']:02d} PROBLEM: " + "; ".join(problems))
+                failures += 1
+    return failures
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--lang", nargs="*", default=list(LANGS))
     ap.add_argument("--only", nargs="*", type=int)
+    ap.add_argument("--verify", action="store_true",
+                    help="do not build or run anything: re-check the traces on disk and rebuild the manifest")
     args = ap.parse_args()
 
     meta = json.loads((ROOT / "challenges.json").read_text())
-    failures = 0
+    failures = verify(meta) if args.verify else 0
 
-    for lang in args.lang:
+    for lang in ([] if args.verify else args.lang):
         cfg = LANGS[lang]
         todo = [c for c in meta["challenges"]
                 if (ROOT / cfg["source"].format(n=c["n"])).exists()
@@ -160,13 +194,7 @@ def main() -> int:
                 print(f"[{lang}] {name} ERROR: {e}")
                 failures += 1
                 continue
-            problems = []
-            if "expected" in c and trace["answer"] != c["expected"]:
-                problems.append("answer differs from the expected one")
-            ref = SITE / "traces" / "python" / f"{name}.json"
-            if lang != "python" and ref.exists():
-                if json.loads(ref.read_text())["data"] != trace["data"]:
-                    problems.append("data differs from the Python reference")
+            problems = check(lang, c, trace)
             trace.update(
                 ok=not problems,
                 problems=problems,

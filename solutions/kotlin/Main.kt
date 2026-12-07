@@ -8,6 +8,11 @@ import kotlin.time.measureTimedValue
  * Prints a JSON trace to stdout: {challenge, language, answer, elapsed_us, data}.
  */
 fun main(args: Array<String>) {
+    // Several numbers: a build-time training run that only loads classes for the class-data archive.
+    if (args.size > 1) {
+        args.forEach { solve(it.toInt()) }
+        return
+    }
     val n = args[0].toInt()
     warmUpAes()
     val (solution, elapsed) = measureTimedValue { solve(n) }
