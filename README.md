@@ -1,5 +1,9 @@
 # 🔐 Cryptopals in eight languages, visualized
 
+<p align="center">
+  <img src="assets/social-preview.png" alt="Cryptopals" width="800">
+</p>
+
 Solutions to the [cryptopals crypto challenges](https://cryptopals.com) in **Python, Go, Rust,
 TypeScript, Java, Kotlin, Elixir and Zig**, with a static site that shows, for every challenge: the statement, why the
 solution is built the way it is, an interactive visualization of the attack, and the source code
